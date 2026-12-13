@@ -1,11 +1,12 @@
 "use client";
 
-import { Zap, ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 interface TickerArticle {
   id?: string;
   title: string;
   url?: string;
+  originalUrl?: string;
   pillar?: string;
   category?: string;
   source_name?: string;
@@ -18,33 +19,28 @@ interface BreakingTickerProps {
 }
 
 export function BreakingTicker({ articles }: BreakingTickerProps) {
-  const hasValidUrl = (url?: string) =>
-    !!url && url.trim() !== "" && /^https?:\/\//i.test(url.trim());
+  const getHref = (a: TickerArticle) => {
+    const candidate = (a.originalUrl || a.url || "").trim();
+    return /^https?:\/\//i.test(candidate) ? candidate : "";
+  };
 
-  const validArticles = (articles || []).filter((a) => hasValidUrl(a.url));
-
-  if (validArticles.length === 0) {
-    return null;
-  }
+  const validArticles = (articles || []).filter((a) => !!getHref(a));
+  if (validArticles.length === 0) return null;
 
   const tickerItems = validArticles.slice(0, 8);
 
   return (
-    <div className="bg-[var(--bg-secondary)] border-b border-[var(--border-color)] overflow-hidden">
-      <div className="max-w-full flex items-center">
-        {/* Fixed Label */}
-        <div className="shrink-0 bg-[var(--accent-primary)] text-white font-black text-[10px] uppercase tracking-widest px-3 py-2 flex items-center space-x-1.5 z-10">
-          <Zap className="w-3 h-3 fill-current" />
-          <span>LIVE</span>
+    <div className="bg-[#141413] text-[#EFEAE0] border-b border-white/10 overflow-hidden">
+      <div className="max-w-full flex items-center h-9">
+        <div className="shrink-0 h-full bg-[var(--accent-primary)] text-white font-mono font-bold text-[10px] uppercase tracking-[0.2em] px-4 flex items-center z-10">
+          Wire
         </div>
 
-        {/* Scrolling Ticker */}
         <div className="overflow-hidden relative flex-1">
-          <div className="ticker-scroll flex py-2 px-4 space-x-8 text-xs">
+          <div className="ticker-scroll flex items-center gap-10 px-6 text-xs">
             {[...tickerItems, ...tickerItems].map((article, idx) => {
-              const category = article.pillar || article.category || 'news';
-              const source = article.source_name || article.sourceName || 'ADN';
-              const url = (article.url || '').trim();
+              const source = article.source_name || article.sourceName || "Industry Wire";
+              const url = getHref(article);
 
               return (
                 <a
@@ -52,16 +48,20 @@ export function BreakingTicker({ articles }: BreakingTickerProps) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-2 shrink-0 hover:text-[var(--accent-primary)] transition-colors whitespace-nowrap group"
+                  className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap group text-[#D6CFC3] hover:text-white transition-colors"
                 >
-                  <span className="text-[10px] font-mono font-bold text-[var(--accent-primary)] uppercase">
-                    {category}
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#F5C100]">
+                    {source}
                   </span>
-                  <span className="text-[var(--border-highlight)]">·</span>
-                  <span className="font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                    {article.title.length > 60 ? `${article.title.slice(0, 60)}...` : article.title}
+                  <span aria-hidden="true" className="text-white/30">
+                    &middot;
                   </span>
-                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span className="font-normal">
+                    {article.title.length > 68
+                      ? `${article.title.slice(0, 68).trimEnd()}…`
+                      : article.title}
+                  </span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#F5C100]" />
                 </a>
               );
             })}

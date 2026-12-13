@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createHash } from "crypto";
 import { createClient } from "@supabase/supabase-js";
 import { INITIAL_FEEDS } from "@/lib/feeds-config";
 import { fetchAndParseFeed } from "@/lib/rss-parser";
+import { syncDailyRssFeeds } from "@/lib/rss-sync";
 import { Article, FeedSource } from "@/lib/types";
 
 export const maxDuration = 300; // Pro plan: allow the full tier1+tier2 sweep
@@ -166,20 +168,10 @@ async function handleRssIngest(req: Request) {
     return NextResponse.json({ error: "Unauthorized cron execution." }, { status: 401 });
   }
 
-  // ── Supabase service-role client (writes bypass RLS) ───────────
+  // ── Supabase service-role client (optional if running local/cache mode) ──
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) {
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          "Supabase is not configured (need NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY); nothing was ingested.",
-      },
-      { status: 500 }
-    );
-  }
-  const supabase = createClient(supabaseUrl, serviceKey);
+  const supabase = supabaseUrl && serviceKey ? createClient(supabaseUrl, serviceKey) : null;
 
   try {
     const activeFeeds = INITIAL_FEEDS.filter(
@@ -265,15 +257,22 @@ async function handleRssIngest(req: Request) {
       });
     }
 
-    // ── Upsert in chunks (conflict target: canonical url) ───────
+    // ── Upsert into Supabase when configured ─────────────────────
     let upserted = 0;
-    const chunkSize = 100;
-    for (let i = 0; i < rows.length; i += chunkSize) {
-      const chunk = rows.slice(i, i + chunkSize);
-      const { error } = await supabase.from("adn_items").upsert(chunk, { onConflict: "url" });
-      if (error) throw new Error(`Supabase upsert failed: ${error.message}`);
-      upserted += chunk.length;
+    if (supabase) {
+      const chunkSize = 100;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        const { error } = await supabase.from("adn_items").upsert(chunk, { onConflict: "url" });
+        if (error) throw new Error(`Supabase upsert failed: ${error.message}`);
+        upserted += chunk.length;
+      }
     }
+
+    // Also warm the runtime daily RSS cache & revalidate public pages
+    await syncDailyRssFeeds({ force: true, mode: "cron" });
+    revalidatePath("/");
+    revalidatePath("/news");
 
     const durationMs = Date.now() - startTime;
     console.log(

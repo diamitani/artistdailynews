@@ -1,0 +1,81 @@
+{
+  "episodeId": "adn-brief-2026-12-12",
+  "dateKey": "2026-12-12",
+  "displayDate": "Saturday, December 12, 2026",
+  "title": "Artist Daily News — Saturday, December 12, 2026",
+  "dek": "Today's 60-second briefing covering Billboard Pro, Digital Music News, MusicTech, and more.",
+  "videoUrl": "/videos/daily-brief-latest.mp4",
+  "archiveUrl": "/videos/adn-brief-2026-12-12.mp4",
+  "posterUrl": "/videos/daily-brief-poster.jpg",
+  "durationSeconds": 68,
+  "durationFormatted": "1:08",
+  "aspectRatio": "16:9",
+  "resolution": "1920x1080",
+  "voiceEngine": "Neural Anchor Voice (en-US-AndrewMultilingualNeural)",
+  "scriptEngine": "Editorial Broadcast Composer (RSS Direct — ready for AI_GATEWAY_API_KEY)",
+  "generatedAt": "2026-12-13T05:52:10.981Z",
+  "chapters": [
+    {
+      "id": "intro",
+      "label": "Opening",
+      "headline": "Four stories shaping independent music right now.",
+      "sourceName": "Artist Daily News",
+      "startSeconds": 0,
+      "endSeconds": 8.6,
+      "narration": "Good morning. This is Artist Daily News for December 12. Four stories shaping independent music, powered by Artispreneur."
+    },
+    {
+      "id": "story-1",
+      "label": "Story 01",
+      "headline": "D.C. Ticket Resale Cap Still Set for Jan. 1 as Judge Denies Effort to Block It",
+      "sourceName": "Billboard Pro",
+      "sourceUrl": "https://www.billboard.com/pro/dc-ticket-resale-price-cap-lawsuits-judge-denies-injunction",
+      "slug": "dc-ticket-resale-cap-still-set-for-jan-1-as-judge-denies-effort-t-7d2b6",
+      "startSeconds": 8.6,
+      "endSeconds": 21.4,
+      "narration": "Leading today's brief, Billboard Pro reports: D.C. Ticket Resale Cap Still Set for Jan. 1 as Judge Denies Effort to. A federal judge has refused to block Washington, D.C.’s new cap."
+    },
+    {
+      "id": "story-2",
+      "label": "Story 02",
+      "headline": "The Game Awards Reinforce Music’s Crucial Role in Video Gaming",
+      "sourceName": "Digital Music News",
+      "sourceUrl": "https://www.digitalmusicnews.com/2026/12/11/the-game-awards-music-whos-who",
+      "slug": "the-game-awards-reinforce-musics-crucial-role-in-video-gaming-72d96",
+      "startSeconds": 21.4,
+      "endSeconds": 33.3,
+      "narration": "Next on the wire, Digital Music News reports: The Game Awards Reinforce Music’s Crucial Role in Video Gaming. Photo Credit: Lady Gaga in The Witcher IV (CD Projekt Red)."
+    },
+    {
+      "id": "story-3",
+      "label": "Story 03",
+      "headline": "As major labels bend the knee to Suno and ElevenLabs, indie labels fight for th…",
+      "sourceName": "MusicTech",
+      "sourceUrl": "https://musictech.com/features/interviews/indie-labels-ai-music-licensing",
+      "slug": "as-major-labels-bend-the-knee-to-suno-and-elevenlabs-indie-labels-b2218",
+      "startSeconds": 33.3,
+      "endSeconds": 45.4,
+      "narration": "On the release desk, MusicTech reports: As major labels bend the knee to Suno and ElevenLabs, indie labels fight for. The music industry’s submission to the AI overlords has begun."
+    },
+    {
+      "id": "story-4",
+      "label": "Story 04",
+      "headline": "Live Nation and C3 Presents to build 6,000-capacity Longhorn Live arena next to…",
+      "sourceName": "Music Business Worldwide",
+      "sourceUrl": "https://www.musicbusinessworldwide.com/live-nation-and-c3-presents-to-build-6000-capacity-longhorn-live-arena-next-to-austins-moody-center",
+      "slug": "live-nation-and-c3-presents-to-build-6000-capacity-longhorn-live--60981",
+      "startSeconds": 45.4,
+      "endSeconds": 59.8,
+      "narration": "Finally today, Music Business Worldwide reports: Live Nation and C3 Presents to build 6,000-capacity Longhorn Live arena next to Austin’s. The UT Austin venue is due to open in 2029 and."
+    },
+    {
+      "id": "outro",
+      "label": "Sign-Off",
+      "headline": "ArtistDailyNews.com",
+      "sourceName": "Artispreneur",
+      "startSeconds": 59.8,
+      "endSeconds": 67.5,
+      "narration": "Read every source-linked briefing at Artist Daily News dot com. Powered by Artispreneur. Art means business."
+    }
+  ]
+}

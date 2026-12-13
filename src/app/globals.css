@@ -5,76 +5,67 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
-  /* ═══════════════════════════════════════════════════════════════
-     ARTISPRENEUR DESIGN SYSTEM v1.0
-     Official Brand Guidelines · "Art Means Business."
-     ═══════════════════════════════════════════════════════════════ */
-
+  /* Artispreneur Editorial Design System — Archival Paper, Obsidian Ink, Crimson */
   :root {
-    /* Typography — Playfair Display + Outfit + Geist Mono */
     --font-serif: var(--font-serif-headline), "Playfair Display", "Georgia", "Times New Roman", serif;
-    --font-sans: var(--font-sans), "Outfit", "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-sans: var(--font-sans), "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: var(--font-mono), "Geist Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
 
-    /* === ARTISPRENEUR BRAND COLORS === */
+    /* Brand Palette */
+    --color-red: #C0272D;
+    --color-red-hover: #9E1D22;
+    --color-gold: #F5C100;
+    --color-gold-hover: #D4A600;
+    --color-white: #FFFFFF;
 
-    /* Primary Colors */
-    --color-red: #C0272D;           /* Artispreneur Red — Headlines, CTAs, logo */
-    --color-red-hover: #A12024;     /* Artispreneur Red (darker) */
-    --color-gold: #F5C100;          /* Artispreneur Gold — Borders, accents, laurel */
-    --color-gold-hover: #D9AB00;    /* Artispreneur Gold (darker) */
-    --color-white: #FFFFFF;         /* Pure White */
-
-    /* Supporting Colors */
-    --color-charcoal: #1A1A1A;      /* Charcoal Black — Body text, headings */
-    --color-warm-gray: #4A4A4A;     /* Warm Gray — Secondary text, captions */
-    --color-parchment: #F9F6EF;     /* Parchment — Card backgrounds, section fills */
-    --color-gold-tint: #FFF8D6;     /* Gold Tint — Callout boxes, highlights */
+    /* Archival Neutrals */
+    --color-charcoal: #141413;
+    --color-warm-gray: #4F4B44;
+    --color-parchment: #F7F4EE;
+    --color-gold-tint: #FDF7DE;
 
     /* Semantic Colors */
-    --color-success: #16A34A;
-    --color-warning: #D97706;
+    --color-success: #15803D;
+    --color-warning: #B45309;
     --color-error: #C0272D;
-    --color-info: #2563EB;
+    --color-info: #1D4ED8;
 
-    /* Backgrounds */
+    /* Surface Hierarchy */
     --bg-primary: var(--color-parchment);
-    --bg-secondary: #EDE8DD;
+    --bg-secondary: #EFEAE0;
     --bg-card: var(--color-white);
-    --bg-card-hover: #FCFAF6;
-    --bg-elevated: #FAFAF8;
+    --bg-card-hover: #FDFBF7;
+    --bg-elevated: #FAF8F4;
     --bg-dark: var(--color-charcoal);
 
-    /* Borders */
-    --border-color: #D9D1C4;
-    --border-highlight: var(--color-gold);
-    --border-subtle: rgba(0, 0, 0, 0.08);
+    /* Hairline Rules */
+    --border-color: #DDD6CA;
+    --border-highlight: #B8AE9E;
+    --border-subtle: rgba(20, 20, 19, 0.08);
     --border-gold: var(--color-gold);
 
-    /* Text */
+    /* Text Hierarchy */
     --text-primary: var(--color-charcoal);
     --text-secondary: var(--color-warm-gray);
-    --text-muted: #6B7280;
+    --text-muted: #767067;
     --text-inverse: var(--color-parchment);
 
-    /* Brand Accent — Artispreneur Red */
+    /* Single Primary Brand Accent */
     --accent-primary: var(--color-red);
     --accent-primary-hover: var(--color-red-hover);
-    --accent-primary-light: #FBE6E8;
-    --accent-primary-subtle: rgba(192, 39, 45, 0.08);
+    --accent-primary-light: #F9E6E7;
+    --accent-primary-subtle: rgba(192, 39, 45, 0.07);
 
-    /* Brand Accent — Artispreneur Gold (Premium) */
+    /* Gold Accent (Emblem & Broadcast Only) */
     --accent-gold: var(--color-gold);
     --accent-gold-hover: var(--color-gold-hover);
     --accent-gold-light: var(--color-gold-tint);
     --accent-gold-subtle: rgba(245, 193, 0, 0.12);
 
-    /* Status Colors */
+    /* Status Aliases */
     --accent-emerald: var(--color-success);
     --accent-blue: var(--color-info);
     --accent-amber: var(--color-warning);
-
-    /* Legacy aliases (for backwards compatibility) */
     --accent-crimson: var(--color-red);
     --accent-volt: var(--color-red);
     --accent-volt-hover: var(--color-red-hover);
@@ -88,41 +79,41 @@
     --popover-foreground: var(--color-charcoal);
     --primary: var(--color-red);
     --primary-foreground: var(--color-white);
-    --secondary: #EDE8DD;
+    --secondary: #EFEAE0;
     --secondary-foreground: var(--color-charcoal);
-    --muted: #EDE8DD;
-    --muted-foreground: #6B7280;
-    --accent: var(--color-gold-tint);
-    --accent-foreground: var(--color-red);
+    --muted: #EFEAE0;
+    --muted-foreground: #767067;
+    --accent: #EFEAE0;
+    --accent-foreground: var(--color-charcoal);
     --destructive: var(--color-red);
-    --border: #D9D1C4;
-    --input: #D9D1C4;
+    --border: #DDD6CA;
+    --input: #DDD6CA;
     --ring: var(--color-red);
-    --radius: 0.5rem;
+    --radius: 0.375rem;
     --chart-1: var(--color-red);
     --chart-2: var(--color-success);
     --chart-3: var(--color-info);
     --chart-4: var(--color-gold);
-    --chart-5: #7C3AED;
+    --chart-5: #52525B;
     --sidebar: var(--color-parchment);
     --sidebar-foreground: var(--color-charcoal);
     --sidebar-primary: var(--color-red);
     --sidebar-primary-foreground: var(--color-white);
-    --sidebar-accent: #EDE8DD;
+    --sidebar-accent: #EFEAE0;
     --sidebar-accent-foreground: var(--color-charcoal);
-    --sidebar-border: #D9D1C4;
+    --sidebar-border: #DDD6CA;
     --sidebar-ring: var(--color-red);
   }
 
   * {
     @apply border-border outline-ring/50;
   }
-  
+
   html {
     @apply font-sans antialiased;
     scroll-behavior: smooth;
   }
-  
+
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
@@ -132,10 +123,10 @@
   }
 }
 
-/* Typography */
+/* Editorial Typography */
 .font-serif-headline {
   font-family: var(--font-serif);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
@@ -148,141 +139,120 @@
   text-wrap: pretty;
 }
 
-/* Texture Overlay */
+/* Subtle Archival Paper Grain */
 .noise-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 40;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.03;
+  opacity: 0.022;
   mix-blend-mode: multiply;
 }
 
-/* Brand Buttons — Artispreneur Red (Primary) */
+/* Editorial Buttons */
 .btn-brand {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5;
   @apply font-semibold text-sm tracking-tight;
-  @apply bg-[var(--color-red)] text-white rounded-lg;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:bg-[var(--color-red-hover)] hover:scale-[1.02];
-  @apply active:scale-[0.98] shadow-sm hover:shadow-md;
+  @apply bg-[var(--color-red)] text-white rounded-md;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-brand:hover {
+  background-color: var(--color-red-hover);
+}
+.btn-brand:active {
+  transform: scale(0.985);
 }
 
 .btn-brand-outline {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5;
   @apply font-semibold text-sm tracking-tight bg-transparent;
-  @apply text-[var(--text-primary)] border-2 border-[var(--text-primary)] rounded-lg;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:bg-[var(--text-primary)] hover:text-[var(--bg-primary)] active:scale-[0.98];
+  @apply text-[var(--text-primary)] border border-[var(--text-primary)] rounded-md;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.btn-brand-outline:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
 }
 
 .btn-brand-ghost {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2;
-  @apply font-medium text-sm bg-transparent text-[var(--text-secondary)] rounded-lg;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)];
+  @apply inline-flex items-center justify-center gap-2 px-3.5 py-2;
+  @apply font-medium text-sm bg-transparent text-[var(--text-secondary)] rounded-md;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.btn-brand-ghost:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
-/* Brand Buttons — Artispreneur Gold (Premium/Upgrade) */
 .btn-brand-gold {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5;
   @apply font-semibold text-sm tracking-tight;
-  @apply bg-[var(--color-gold)] text-[var(--color-charcoal)] rounded-lg;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:bg-[var(--color-gold-hover)] hover:scale-[1.02];
-  @apply active:scale-[0.98] shadow-sm;
+  @apply bg-[var(--color-gold)] text-[var(--color-charcoal)] rounded-md;
+  transition: background-color 180ms ease;
 }
-
 .btn-brand-gold:hover {
-  box-shadow: 0 4px 16px rgba(245, 193, 0, 0.3);
+  background-color: var(--color-gold-hover);
 }
 
 .btn-brand-gold-outline {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5;
   @apply font-semibold text-sm tracking-tight bg-transparent;
-  @apply text-[var(--color-gold)] border-2 border-[var(--color-gold)] rounded-lg;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] active:scale-[0.98];
+  @apply text-[var(--color-gold)] border border-[var(--color-gold)] rounded-md;
 }
 
-/* Gold Accent Utilities */
 .border-gold {
   border-color: var(--color-gold);
 }
-
 .text-gold {
   color: var(--color-gold);
 }
-
 .bg-gold-tint {
   background-color: var(--color-gold-tint);
 }
 
-/* Gold Glow Effects */
-.shadow-gold {
-  box-shadow: 0 4px 16px rgba(245, 193, 0, 0.25);
-}
-
-.shadow-red {
-  box-shadow: 0 4px 16px rgba(192, 39, 45, 0.25);
-}
-
-/* Cards */
+/* Clean Hairline Card for Subpages */
 .card-brand {
-  @apply bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] shadow-sm;
-  @apply transition-all duration-200 ease-out;
-  @apply hover:shadow-md hover:border-[var(--border-highlight)];
+  @apply bg-[var(--bg-card)] rounded-md border border-[var(--border-color)];
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-brand:hover {
+  border-color: var(--border-highlight);
 }
 
-/* Premium Card with Gold Border */
 .card-brand-premium {
-  @apply bg-[var(--bg-card)] rounded-xl border-2 border-[var(--color-gold)] shadow-sm;
-  @apply transition-all duration-200 ease-out;
+  @apply bg-[var(--bg-card)] rounded-md border border-[var(--color-charcoal)];
 }
 
-.card-brand-premium:hover {
-  box-shadow: 0 4px 16px rgba(245, 193, 0, 0.25);
-}
-
-/* Featured Card with Gold Top Border */
 .card-brand-featured {
-  @apply bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] shadow-sm;
-  @apply border-t-4 border-t-[var(--color-gold)];
-  @apply transition-all duration-200 ease-out;
-  @apply hover:shadow-md;
+  @apply bg-[var(--bg-card)] rounded-md border border-[var(--border-color)] border-t-2 border-t-[var(--color-red)];
 }
 
-/* Drop Cap */
+/* Editorial Drop Cap */
 .drop-cap::first-letter {
   font-family: var(--font-serif);
   float: left;
-  font-size: 3.8rem;
-  line-height: 0.8;
+  font-size: 3.6rem;
+  line-height: 0.82;
   padding: 4px 12px 2px 0;
   color: var(--text-primary);
   font-weight: 700;
 }
 
-/* Pull Quote */
+/* Editorial Pull Quote */
 .pull-quote {
   font-family: var(--font-serif);
   font-style: italic;
   padding: 1.5rem 2rem;
-  border-left: 4px solid var(--accent-primary);
-  background: var(--bg-secondary);
-  margin: 1.5rem 0;
+  border-top: 1px solid var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  background: transparent;
+  margin: 1.75rem 0;
 }
 
-/* Live Pulse */
-@keyframes live-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
-}
-
+/* Keep legacy class inert (zero pulsing slop) */
 .live-pulse {
-  animation: live-pulse 2s ease-in-out infinite;
-  box-shadow: 0 0 8px currentColor;
+  opacity: 0.9;
 }
 
 /* Ticker */
@@ -292,19 +262,19 @@
 }
 
 .ticker-scroll {
-  animation: ticker 30s linear infinite;
+  animation: ticker 42s linear infinite;
+}
+.ticker-scroll:hover {
+  animation-play-state: paused;
 }
 
-/* Marquee */
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
-
 .animate-marquee {
-  animation: marquee 20s linear infinite;
+  animation: marquee 28s linear infinite;
 }
-
 .animate-marquee:hover {
   animation-play-state: paused;
 }
@@ -316,10 +286,18 @@
 }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: var(--bg-secondary); }
-::-webkit-scrollbar-thumb { background: var(--border-highlight); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border-highlight); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
@@ -328,10 +306,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .live-pulse, .ticker-scroll { animation: none; }
+  .ticker-scroll, .animate-marquee { animation: none; }
 }
 
-/* Shadcn Theme */
+/* Shadcn Theme Inline */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

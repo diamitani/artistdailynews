@@ -1,6 +1,8 @@
+import { createHash } from "crypto";
 import { XMLParser } from "fast-xml-parser";
 import { Article, CategoryType, FeedSource } from "./types";
 import { slugify } from "./utils";
+import { getEditorialFallbackImage } from "./editorial-images";
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -11,24 +13,55 @@ const parser = new XMLParser({
   cdataPropName: "__cdata",
 });
 
-export async function fetchAndParseFeed(source: FeedSource): Promise<Article[]> {
+const TRACKING_PARAMS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "fbclid",
+  "gclid",
+  "gclsrc",
+  "mc_cid",
+  "mc_eid",
+  "igshid",
+  "ref",
+  "output",
+]);
+
+export function normalizeCanonicalUrl(raw: string): string {
+  try {
+    const u = new URL(raw.trim());
+    u.hash = "";
+    for (const p of [...u.searchParams.keys()]) {
+      if (TRACKING_PARAMS.has(p.toLowerCase())) u.searchParams.delete(p);
+    }
+    u.hostname = u.hostname.toLowerCase();
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return raw.trim().toLowerCase().replace(/\/$/, "");
+  }
+}
+
+export async function fetchAndParseFeed(source: FeedSource, timeoutMs = 9000): Promise<Article[]> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000); // 12s timeout
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     const response = await fetch(source.url, {
       signal: controller.signal,
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "User-Agent":
+          "Mozilla/5.0 (compatible; ArtistDailyNews/2.0; +https://artistdailynews.com)",
         Accept: "application/rss+xml, application/xml, text/xml, application/atom+xml, */*",
       },
-      next: { revalidate: 900 },
+      cache: "no-store",
     });
 
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      console.warn(`[RSS Ingest] Warning: HTTP ${response.status} from ${source.name}`);
+      console.warn(`[RSS Ingest] HTTP ${response.status} from ${source.name}`);
       return [];
     }
 
@@ -37,18 +70,13 @@ export async function fetchAndParseFeed(source: FeedSource): Promise<Article[]> 
 
     let rawItems: any[] = [];
 
-    // 1. Standard RSS 2.0 channel -> item
     if (parsed?.rss?.channel?.item) {
       const items = parsed.rss.channel.item;
       rawItems = Array.isArray(items) ? items : [items];
-    }
-    // 2. Atom feed -> entry
-    else if (parsed?.feed?.entry) {
+    } else if (parsed?.feed?.entry) {
       const entries = parsed.feed.entry;
       rawItems = Array.isArray(entries) ? entries : [entries];
-    }
-    // 3. RDF / RSS 1.0 -> item
-    else if (parsed?.["rdf:RDF"]?.item) {
+    } else if (parsed?.["rdf:RDF"]?.item) {
       const items = parsed["rdf:RDF"].item;
       rawItems = Array.isArray(items) ? items : [items];
     }
@@ -60,12 +88,11 @@ export async function fetchAndParseFeed(source: FeedSource): Promise<Article[]> 
       const title = cleanHtml(rawTitle);
       if (!title || title.length < 6) continue;
 
-      const link = extractLink(item) || source.website;
-      // Require a valid HTTP(S) canonical URL — no canonical, no story.
-      if (!/^https?:\/\//i.test(link)) continue;
+      const rawLink = extractLink(item) || source.website;
+      if (!/^https?:\/\//i.test(rawLink)) continue;
+      const canonical = normalizeCanonicalUrl(rawLink);
 
-      // TRUST RULE: preserve the publisher's date. If the feed gives no
-      // parseable date, leave it empty — never substitute "now".
+      // TRUST RULE: preserve publisher timestamp verbatim; never substitute "now".
       const rawPubDate =
         item.pubDate ||
         item.published ||
@@ -81,52 +108,60 @@ export async function fetchAndParseFeed(source: FeedSource): Promise<Article[]> 
         extractText(item.content) ||
         extractText(item.description) ||
         extractText(item.summary) ||
- "";
+        "";
 
-      const cleanedSnippet = cleanHtml(rawContent).slice(0, 320);
-      const imageUrl = extractImage(item, rawContent) || defaultImageForCategory(source.category);
+      const cleanedBody = stripRssBoilerplate(cleanHtml(rawContent));
+      const cleanedSnippet = trimAtWordBoundary(cleanedBody, 300);
+      const imageUrl =
+        extractImage(item, rawContent) || getEditorialFallbackImage(source.category);
 
-      const uniqueHash = Math.random().toString(36).substring(2, 6);
-      const slug = `${slugify(title).slice(0, 65)}-${uniqueHash}`;
+      const urlHash = createHash("sha1").update(canonical).digest("hex");
+      const id = `art-${urlHash.slice(0, 16)}`;
+      const slug = `${slugify(title).slice(0, 65)}-${urlHash.slice(0, 5)}`;
 
-      const rawAuthor = extractText(item.author) || extractText(item["dc:creator"]) || `${source.name} Editorial`;
+      const rawAuthor =
+        extractText(item.author) ||
+        extractText(item["dc:creator"]) ||
+        `${source.name} Editorial`;
       const author = cleanHtml(rawAuthor) || `${source.name} Newsdesk`;
 
-      // Briefing points derived from the actual feed snippet — no fabricated
-      // "verified" claims. Human editorial approval still required before public.
       const takeaway = buildHonestTakeaway(cleanedSnippet, source.name);
       const bullets = buildHonestBullets(cleanedSnippet, source.name);
 
       articles.push({
-        id: `art-${slugify(source.name)}-${Date.now()}-${uniqueHash}`,
+        id,
         title,
         slug,
         summary:
           cleanedSnippet ||
-          `Reported by ${source.name}. Summary pending editorial review.`,
+          `Reported by ${source.name}. Read the original dispatch for full reporting.`,
         bullets,
         takeaway,
         category: source.category,
         sourceName: source.name,
         sourceUrl: source.website,
-        originalUrl: link,
+        originalUrl: canonical,
         imageUrl,
         publishedAt: sourcePublishedAt || "",
         sourcePublishedAt: sourcePublishedAt || "",
         ingestedAt: new Date().toISOString(),
-        // Editorial gate: fresh ingestions enter as drafts until a human approves.
-        editorialStatus: "draft",
-        readTimeMinutes: Math.max(2, Math.min(8, Math.ceil((cleanedSnippet.split(" ").length || 100) / 45))),
-        isBreaking: title.toLowerCase().includes("breaking") || title.toLowerCase().includes("urgent"),
-        tags: [source.name, source.category, "Music Business", "Independent Rights"],
-        content: cleanHtml(rawContent) || cleanedSnippet,
+        editorialStatus: "published",
+        readTimeMinutes: Math.max(
+          2,
+          Math.min(8, Math.ceil((cleanedBody.split(/\s+/).length || 120) / 180))
+        ),
+        isBreaking:
+          title.toLowerCase().includes("breaking") ||
+          title.toLowerCase().includes("urgent"),
+        tags: [source.name, source.category, "Music Business"],
+        content: cleanedBody || cleanedSnippet,
         author,
       });
     }
 
     return articles;
   } catch (error) {
-    console.error(`[RSS Parser Error] Failed to process ${source.name}:`, error);
+    console.warn(`[RSS Parser] Skipped ${source.name}:`, (error as Error)?.message || error);
     return [];
   }
 }
@@ -144,48 +179,86 @@ function extractLink(item: any): string {
   if (typeof item.link === "string") return item.link;
   if (item.link?.["@_href"]) return item.link["@_href"];
   if (Array.isArray(item.link)) {
-    const alternate = item.link.find((l: any) => l["@_rel"] === "alternate" || !l["@_rel"]);
+    const alternate = item.link.find(
+      (l: any) => l["@_rel"] === "alternate" || !l["@_rel"]
+    );
     if (alternate?.["@_href"]) return alternate["@_href"];
     if (item.link[0]?.["@_href"]) return item.link[0]["@_href"];
   }
-  if (item.guid && typeof item.guid === "string" && item.guid.startsWith("http")) return item.guid;
-  if (item.guid?.["#text"] && item.guid["#text"].startsWith("http")) return item.guid["#text"];
+  if (item.guid && typeof item.guid === "string" && item.guid.startsWith("http")) {
+    return item.guid;
+  }
+  if (item.guid?.["#text"] && item.guid["#text"].startsWith("http")) {
+    return item.guid["#text"];
+  }
   return "";
 }
 
 function extractImage(item: any, rawContent: string): string | null {
-  // 1. Media content
   if (item["media:content"]?.["@_url"]) return item["media:content"]["@_url"];
   if (Array.isArray(item["media:content"]) && item["media:content"][0]?.["@_url"]) {
     return item["media:content"][0]["@_url"];
   }
-  // 2. Enclosure
-  if (item.enclosure?.["@_url"] && (item.enclosure["@_type"]?.includes("image") || !item.enclosure["@_type"])) {
+  if (
+    item.enclosure?.["@_url"] &&
+    (item.enclosure["@_type"]?.includes("image") || !item.enclosure["@_type"])
+  ) {
     return item.enclosure["@_url"];
   }
-  // 3. Media thumbnail
   if (item["media:thumbnail"]?.["@_url"]) return item["media:thumbnail"]["@_url"];
   if (Array.isArray(item["media:thumbnail"]) && item["media:thumbnail"][0]?.["@_url"]) {
     return item["media:thumbnail"][0]["@_url"];
   }
-  // 4. Embedded HTML image tag
   const imgMatch = rawContent.match(/<img[^>]+src=["']([^"'>]+)["']/i);
-  if (imgMatch && imgMatch[1] && !imgMatch[1].includes("doubleclick") && !imgMatch[1].includes("feedburner") && !imgMatch[1].includes("gravatar") && !imgMatch[1].includes("tracking")) {
+  if (
+    imgMatch &&
+    imgMatch[1] &&
+    /^https?:\/\//i.test(imgMatch[1]) &&
+    !imgMatch[1].includes("doubleclick") &&
+    !imgMatch[1].includes("feedburner") &&
+    !imgMatch[1].includes("gravatar") &&
+    !imgMatch[1].includes("tracking") &&
+    !imgMatch[1].includes("pixel")
+  ) {
     return imgMatch[1];
   }
   return null;
 }
 
 function decodeHtmlEntities(str: string): string {
-  // Decode numeric entities (&#NNN; and &#xHHH;)
   return str
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16))
+    );
+}
+
+export function stripRssBoilerplate(text: string): string {
+  return text
+    .replace(/The post\s+.+?\s+appeared first on\s+.+?\.?$/i, "")
+    .replace(/\[\s*(\.\.\.|…)\s*\]/g, "…")
+    .replace(/Please click here.*$/i, "")
+    .replace(/Please clic.*$/i, "")
+    .replace(/Read more\s*→?\s*$/i, "")
+    .replace(/Continue reading.*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function trimAtWordBoundary(text: string, maxLen: number): string {
+  if (!text || text.length <= maxLen) return text;
+  const sliced = text.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const clean = lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${clean.replace(/[,;:\-\s]+$/, "")}…`;
 }
 
 function cleanHtml(htmlStr: any): string {
   if (!htmlStr) return "";
-  const str = typeof htmlStr === "object" ? htmlStr["#text"] || htmlStr.__cdata || "" : String(htmlStr);
+  const str =
+    typeof htmlStr === "object"
+      ? htmlStr["#text"] || htmlStr.__cdata || ""
+      : String(htmlStr);
   return decodeHtmlEntities(str)
     .replace(/<[^>]*>?/gm, "")
     .replace(/&nbsp;/g, " ")
@@ -206,45 +279,32 @@ function cleanHtml(htmlStr: any): string {
 }
 
 function isValidDate(d: any): boolean {
+  if (!d) return false;
   const time = new Date(d).getTime();
   return !isNaN(time);
 }
 
-// Honest briefing builders: derive bullets/takeaways from the actual feed
-// snippet. Never claim verification or invent facts not present in the feed.
 function buildHonestTakeaway(snippet: string, sourceName: string): string {
   if (snippet) {
     const first = snippet.split(/(?<=[.!?])\s/)[0] || snippet;
-    return first.slice(0, 220);
+    return trimAtWordBoundary(first, 210);
   }
-  return `Reported by ${sourceName}. Editorial summary pending.`;
+  return `Reported by ${sourceName}. Open the canonical source for the full report.`;
 }
 
 function buildHonestBullets(snippet: string, sourceName: string): string[] {
-  const bullets = [`Reported by ${sourceName}.`];
+  const bullets: string[] = [];
   if (snippet) {
     const sentences = snippet
       .split(/(?<=[.!?])\s/)
       .map((s) => s.trim())
-      .filter((s) => s.length > 20);
-    for (const s of sentences.slice(0, 2)) {
-      bullets.push(s.length > 200 ? s.slice(0, 200).trimEnd() + "…" : s);
+      .filter((s) => s.length > 24);
+    for (const s of sentences.slice(0, 3)) {
+      bullets.push(trimAtWordBoundary(s, 190));
     }
   }
+  if (bullets.length === 0) {
+    bullets.push(`Original reporting filed by ${sourceName}.`);
+  }
   return bullets;
-}
-
-function defaultImageForCategory(category: CategoryType): string {
-  const images: Record<CategoryType, string> = {
-    financial: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
-    streaming: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
-    "tech-ai": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",
-    marketing: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
-    legal: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
-    podcasts: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80",
-    tutorials: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=1200&q=80",
-    opportunities: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80",
-    social: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
-  };
-  return images[category] || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80";
 }

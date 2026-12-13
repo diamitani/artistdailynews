@@ -1,0 +1,51 @@
+name: Daily RSS Ingest & 60s Broadcast Video
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (1:00 AM Chicago / 7:00 AM London)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-jetbrains-mono fonts-liberation
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull fresh daily RSS feeds
+        run: npm run ingest
+
+      - name: Build daily 60-second landscape broadcast video
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          VERCEL_AI_GATEWAY_URL: https://ai-gateway.vercel.sh/v1
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: npm run build:video
+
+      - name: Commit & publish daily edition
+        run: |
+          git config user.name "ADN Daily Newsdesk Bot"
+          git config user.email "newsdesk@artistdailynews.com"
+          git add src/data/articles.json src/data/adn_items.json src/data/daily-video.json public/videos/daily-brief-latest.mp4 public/videos/daily-brief-poster.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily): sync RSS feeds and publish $(date -u +%Y-%m-%d) broadcast brief"
+            git push
+          else
+            echo "No changes to publish today."
+          fi

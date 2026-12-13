@@ -42,23 +42,27 @@ export function analyticsConfigured(): boolean {
   return isConfigured();
 }
 
+let analyticsBackoffUntil = 0;
+
 async function fetchEvents(
   since: string,
   select: string,
   extraFilter: string = ""
 ): Promise<Array<{ article_slug: string | null; event_type: string }>> {
   const cfg = restConfig();
-  if (!cfg) return [];
+  if (!cfg || Date.now() < analyticsBackoffUntil) return [];
   try {
     const params = `select=${select}&created_at=gte.${since}&bot_flag=eq.false${extraFilter}`;
     const res = await fetch(`${cfg.url}/rest/v1/reader_events?${params}&limit=10000`, {
       headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` },
+      signal: AbortSignal.timeout(1500),
       next: { revalidate: 300 },
     });
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data) ? data : [];
   } catch {
+    analyticsBackoffUntil = Date.now() + 5 * 60 * 1000;
     return [];
   }
 }

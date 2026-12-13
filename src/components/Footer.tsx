@@ -1,43 +1,46 @@
 import Link from "next/link";
 import { NewsletterInlineForm } from "@/components/NewsletterInlineForm";
-import { Radio, Rss, ShieldCheck, Mail, ExternalLink, Gift, Bot, BarChart3, TrendingUp, Mic2, Sparkles, Layers, Tv } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 const SECTIONS = [
-  { href: "/topics/financial", label: "Business", icon: TrendingUp, color: "#047857" },
-  { href: "/topics/streaming", label: "Streaming & Releases", icon: Mic2, color: "#C0272D" },
-  { href: "/#news-by-platform", label: "By Platform", icon: Layers, color: "#2563EB" },
-  { href: "/podcasts", label: "Audio & Video", icon: Tv, color: "#7C3AED" },
+  { href: "/news", label: "Today's Wire" },
+  { href: "/topics/financial", label: "Industry & Business" },
+  { href: "/topics/streaming", label: "Streaming & Releases" },
+  { href: "/topics/social", label: "Studio & Engineering" },
+  { href: "/#daily-broadcast", label: "Daily 60s Broadcast" },
+  { href: "/#news-by-platform", label: "Publisher Directory" },
 ];
 
 const ECOSYSTEM_LINKS = [
-  { href: "/network", label: "Partner Deals", icon: Gift, highlight: true, gold: true },
-  { href: "/tools", label: "Financial Lab", icon: BarChart3 },
-  { href: "/chat", label: "AI Copilot", icon: Bot },
-  { href: "/podcasts", label: "Podcasts", icon: Radio },
-  { href: "/newsletters", label: "Newsletter", icon: Mail },
-  { href: "/press-pass", label: "Creator Badge", icon: ShieldCheck },
+  { href: "/library", label: "27+ Channel Library" },
+  { href: "/podcasts", label: "Audio & Podcasts" },
+  { href: "/resources", label: "Top 100 Resources & Sheets" },
+  { href: "/tools", label: "Financial Lab" },
+  { href: "/network", label: "Partner Deals" },
+  { href: "/press-pass", label: "Creator Badge" },
 ];
 
-const BUSINESS_LINKS = [
-  { href: "/advertise", label: "Advertise With Us" },
-  { href: "/newsletters", label: "Daily Newsletter" },
-  { href: "/press-pass", label: "Creator Badge" },
-  { href: "/api/news/feed?format=rss", label: "RSS Feed", external: true, icon: Rss },
+const PUBLICATION_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/editorial-standards", label: "Editorial Standards" },
+  { href: "/corrections", label: "Corrections" },
+  { href: "/advertise", label: "Advertise" },
+  { href: "/api/news/feed?format=rss", label: "RSS Feed", external: true },
 ];
 
 export function Footer() {
   return (
-    <footer className="bg-[var(--bg-primary)] border-t border-[var(--border-color)] text-[var(--text-secondary)]">
-      {/* Newsletter CTA */}
+    <footer className="bg-[var(--bg-primary)] border-t border-[var(--text-primary)] text-[var(--text-secondary)]">
+      {/* Editorial Dispatch Row */}
       <div className="border-b border-[var(--border-color)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <h3 className="font-serif text-xl font-bold text-[var(--text-primary)] mb-1">
-                Stay informed on the music business
+            <div className="max-w-lg">
+              <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+                The morning dispatch for independent artists
               </h3>
-              <p className="text-sm text-[var(--text-secondary)]">
-                A weekday brief on the music business, written for independent artists.
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
+                Daily music-business reporting, licensing shifts, and verified source links delivered before studio hours.
               </p>
             </div>
             <NewsletterInlineForm variant="light" />
@@ -45,128 +48,108 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main Footer Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Main Colophon Grid */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-
-          {/* Brand Column */}
+          {/* Brand Colophon */}
           <div className="lg:col-span-2 space-y-5">
-            <Link href="/" className="flex items-center space-x-3 group">
+            <Link href="/" className="inline-flex items-center gap-3 group">
               <img
                 src="/artispreneur-logo.png"
                 alt="Artispreneur — Artist Daily News"
-                className="w-10 h-10 object-contain shrink-0 transition-transform group-hover:scale-105"
+                className="w-9 h-9 object-contain shrink-0"
               />
-              <span className="font-black text-lg text-[var(--text-primary)] tracking-tight whitespace-nowrap">
-                ARTIST DAILY <span className="text-[var(--accent-primary)]">NEWS</span>
+              <span className="font-serif font-black text-lg text-[var(--text-primary)] tracking-tight whitespace-nowrap">
+                ARTIST DAILY{" "}
+                <span className="text-[var(--accent-primary)]">NEWS</span>
               </span>
             </Link>
 
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">
-              A daily editorial brief on the music business for independent
-              artists — original summaries with links to the canonical source
-              of every story.
+              Independent music trade journalism and daily broadcast intelligence—original executive summaries paired with direct links to every canonical publisher.
             </p>
 
-            <div className="p-4 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-color)]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-full bg-white p-1 border border-[var(--border-color)] flex items-center justify-center shrink-0">
-                    <img src="/artispreneur-logo.png" alt="Artispreneur" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-[var(--text-primary)]">Part of Artispreneur</div>
-                    <div className="text-[10px] font-mono text-[var(--text-muted)]">Music Business Operating System</div>
-                  </div>
-                </div>
-                <a
-                  href="https://artispreneur.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--accent-primary)] hover:underline font-mono text-[10px] font-bold flex items-center"
-                >
-                  <span>Visit</span>
-                  <ExternalLink className="w-3 h-3 ml-1" />
-                </a>
+            <div className="pt-2 border-t border-[var(--border-color)] max-w-sm flex items-center justify-between text-xs">
+              <div>
+                <span className="font-semibold text-[var(--text-primary)] block">
+                  Powered by Artispreneur
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Art Means Business.
+                </span>
               </div>
+              <a
+                href="https://artispreneur.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                <span>artispreneur.com</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
             </div>
-
           </div>
 
-          {/* Sections Column */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">
-              Sections
+          {/* Desks */}
+          <div className="space-y-3.5">
+            <h4 className="font-serif text-sm font-bold text-[var(--text-primary)]">
+              Desks
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2.5 text-sm">
               {SECTIONS.map((section) => (
                 <li key={section.href}>
                   <Link
                     href={section.href}
-                    className="flex items-center space-x-2 text-sm hover:text-[var(--text-primary)] transition-colors"
-                    style={{ color: section.color }}
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                   >
-                    <section.icon className="w-4 h-4" />
-                    <span className="font-medium">{section.label}</span>
+                    {section.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/news" className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                  Today's Briefing
-                </Link>
-              </li>
             </ul>
           </div>
 
-          {/* Ecosystem Column */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">
-              Creator Ecosystem
+          {/* Creator Ecosystem */}
+          <div className="space-y-3.5">
+            <h4 className="font-serif text-sm font-bold text-[var(--text-primary)]">
+              Library &amp; Tools
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2.5 text-sm">
               {ECOSYSTEM_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className={`flex items-center space-x-2 text-sm transition-colors ${
-                      link.gold
-                        ? 'text-[var(--color-gold)] font-medium hover:text-[var(--color-gold-hover)]'
-                        : link.highlight
-                        ? 'text-[var(--accent-primary)] font-medium hover:text-[var(--accent-primary-hover)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                   >
-                    <link.icon className="w-4 h-4" />
-                    <span>{link.label}</span>
+                    {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Business Column */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">
-              For Business
+          {/* Publication */}
+          <div className="space-y-3.5">
+            <h4 className="font-serif text-sm font-bold text-[var(--text-primary)]">
+              Publication
             </h4>
-            <ul className="space-y-3">
-              {BUSINESS_LINKS.map((link) => (
+            <ul className="space-y-2.5 text-sm">
+              {PUBLICATION_LINKS.map((link) => (
                 <li key={link.href}>
                   {link.external ? (
                     <a
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center space-x-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
-                      {link.icon && <link.icon className="w-4 h-4 text-orange-500" />}
                       <span>{link.label}</span>
+                      <ArrowUpRight className="w-3 h-3" />
                     </a>
                   ) : (
                     <Link
                       href={link.href}
-                      className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -178,35 +161,34 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Bottom Bar */}
+      {/* Bottom Legal Line */}
       <div className="border-t border-[var(--border-color)] py-5 text-[var(--text-muted)] text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-center sm:text-left">
-            &copy; {new Date().getFullYear()} Artist Daily News · Powered by{" "}
+          <p>
+            &copy; {new Date().getFullYear()} Artist Daily News &middot; An{" "}
             <a
               href="https://artispreneur.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--accent-primary)] hover:underline font-semibold"
+              className="text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors font-medium"
             >
               Artispreneur
-            </a>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[var(--text-muted)]">
-            <Link href="/" className="hover:text-[var(--text-secondary)] transition-colors">Home</Link>
-            <Link href="/news" className="hover:text-[var(--text-secondary)] transition-colors">Today</Link>
-            <Link href="/library" className="hover:text-[var(--text-secondary)] transition-colors">27+ Channels</Link>
-            <Link href="/podcasts" className="hover:text-[var(--text-secondary)] transition-colors">Podcasts</Link>
-            <Link href="/press-pass" className="hover:text-[var(--text-secondary)] transition-colors">Creator Badge</Link>
-            <Link href="/advertise" className="hover:text-[var(--text-secondary)] transition-colors">Advertise</Link>
-            <span className="font-mono text-[10px] text-[var(--border-highlight)]">v3.0</span>
-            <span aria-hidden="true" className="opacity-40">|</span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">Trust</span>
-            <Link href="/about" className="hover:text-[var(--text-secondary)] transition-colors">About</Link>
-            <Link href="/editorial-standards" className="hover:text-[var(--text-secondary)] transition-colors">Editorial Standards</Link>
-            <Link href="/corrections" className="hover:text-[var(--text-secondary)] transition-colors">Corrections</Link>
-            <Link href="/privacy" className="hover:text-[var(--text-secondary)] transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-[var(--text-secondary)] transition-colors">Terms</Link>
+            </a>{" "}
+            publication.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/privacy" className="hover:text-[var(--text-primary)] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--text-primary)] transition-colors">
+              Terms
+            </Link>
+            <Link href="/editorial-standards" className="hover:text-[var(--text-primary)] transition-colors">
+              Editorial Standards
+            </Link>
+            <Link href="/corrections" className="hover:text-[var(--text-primary)] transition-colors">
+              Corrections
+            </Link>
           </div>
         </div>
       </div>

@@ -128,7 +128,7 @@ export const MOCK_PODCASTS: PodcastEpisode[] = [
     summary: "How modern DIY artists, boutique labels, and catalogue owners are structuring 8-figure valuation events without giving up master rights.",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
-    imageUrl: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/editorial/vinyl-pressing.jpg",
     tags: ["Trapital", "Catalogue", "Indie Music", "Venture"],
   },
   {
@@ -141,7 +141,7 @@ export const MOCK_PODCASTS: PodcastEpisode[] = [
     summary: "Analysis of major label consolidation in West Africa, Latin America, and Southeast Asia, and what it means for independent release leverage.",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
-    imageUrl: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/editorial/studio-lead.jpg",
     tags: ["MBW", "Majors", "Distribution", "Global"],
   },
   {
@@ -154,7 +154,7 @@ export const MOCK_PODCASTS: PodcastEpisode[] = [
     summary: "Leading digital strategists explain sound retention curves, UGC velocity, and how DSP algorithmic playlists detect organic momentum in real time.",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
-    imageUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/editorial/synth-desk.jpg",
     tags: ["TikTok", "Algorithms", "Streaming", "A&R"],
   },
 ];

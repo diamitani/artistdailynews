@@ -1,33 +1,32 @@
 import { NextResponse } from "next/server";
-import { INITIAL_FEEDS } from "@/lib/feeds-config";
-import { fetchAndParseFeed } from "@/lib/rss-parser";
+import { revalidatePath } from "next/cache";
+import { syncDailyRssFeeds, getCachedDailySyncStatus } from "@/lib/rss-sync";
 import { db } from "@/lib/db";
-import { Article } from "@/lib/types";
 
-export async function POST(req: Request) {
+export const dynamic = "force-dynamic";
+
+export async function POST() {
   try {
-    const activeFeeds = INITIAL_FEEDS.filter((f) => f.enabled);
-    const allParsedArticles: Article[] = [];
+    const result = await syncDailyRssFeeds({
+      force: true,
+      mode: "manual",
+      maxFeeds: 22,
+    });
 
-    // Fetch top 6 feeds concurrently for responsive manual sync
-    const feedPromises = activeFeeds.slice(0, 6).map((feed) => fetchAndParseFeed(feed));
-    const results = await Promise.allSettled(feedPromises);
+    const { inserted, updated } = await db.articles.upsertMany(result.articles);
 
-    for (const res of results) {
-      if (res.status === "fulfilled" && Array.isArray(res.value)) {
-        allParsedArticles.push(...res.value);
-      }
-    }
-
-    const { inserted, updated } = await db.articles.upsertMany(allParsedArticles);
+    revalidatePath("/");
+    revalidatePath("/news");
 
     return NextResponse.json({
       success: true,
-      ingestedCount: allParsedArticles.length,
+      ingestedCount: result.articles.length,
       newInserted: inserted,
       existingUpdated: updated,
-      feedsAttempted: Math.min(6, activeFeeds.length),
-      sampleArticles: allParsedArticles.slice(0, 3),
+      feedsAttempted: result.status.feedsAttempted,
+      feedsSucceeded: result.status.feedsSucceeded,
+      lastSyncedAt: result.status.lastSyncedAt,
+      newestHeadline: result.articles[0]?.title || null,
       timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
@@ -42,7 +41,9 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET(req: Request) {
-  return POST(req);
+export async function GET() {
+  return NextResponse.json({
+    success: true,
+    status: getCachedDailySyncStatus(),
+  });
 }
-

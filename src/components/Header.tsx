@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Search, Menu, X, Newspaper, Sparkles, User, TrendingUp, Gift, Mic2, ChevronDown, Layers, Tv, Radio, Database } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Search, Menu, X } from "lucide-react";
 import { CommandMenu } from "./CommandMenu";
 import { useAuth } from "./AuthContext";
 
@@ -11,216 +12,192 @@ interface HeaderProps {
   onSubscribeClick?: () => void;
 }
 
-const SECTIONS = [
-  { href: "/topics/financial", label: "Business", icon: TrendingUp, color: "#047857" },
-  { href: "/topics/streaming", label: "Streaming & Releases", icon: Mic2, color: "#C0272D" },
-  { href: "/#news-by-platform", label: "By Platform", icon: Layers, color: "#2563EB" },
-  { href: "/resources", label: "Top 100 Resources & Sheets", icon: Database, color: "#00E599" },
-  { href: "/library", label: "27+ Channels & Videos", icon: Tv, color: "#7C3AED" },
+const PRIMARY_NAV = [
+  { href: "/news", label: "Today" },
+  { href: "/topics/financial", label: "Business" },
+  { href: "/topics/streaming", label: "Streaming" },
+  { href: "/#daily-broadcast", label: "Broadcast" },
+  { href: "/library", label: "Library" },
 ];
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  highlight?: boolean;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { href: "/news", label: "Today", icon: Newspaper },
-  { href: "/resources", label: "Data Sheets", icon: Database },
-];
-
-export function Header({ onSearchOpen, onSubscribeClick }: HeaderProps) {
+export function Header({ onSearchOpen }: HeaderProps) {
   const { user } = useAuth();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
-  const [currentDateStr, setCurrentDateStr] = useState("");
 
-  useEffect(() => {
-    const formatted = new Intl.DateTimeFormat("en-US", {
-      weekday: "long", month: "short", day: "numeric", year: "numeric",
-    }).format(new Date());
-    setCurrentDateStr(formatted);
-  }, []);
+  const handleSearchClick = () => {
+    if (onSearchOpen) {
+      onSearchOpen();
+    } else {
+      setCommandMenuOpen(true);
+    }
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-[var(--bg-card)]/95 backdrop-blur-md border-b border-[var(--border-color)]">
-        {/* Top Utility Bar */}
-        <div className="border-b border-[var(--border-color)] text-[11px] text-[var(--text-muted)] bg-[var(--bg-secondary)]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between">
-            <div className="flex items-center space-x-3 truncate">
-              <div className="flex items-center space-x-1.5 font-bold text-[var(--accent-primary)]">
-                <span className="live-pulse w-2 h-2 rounded-full bg-[var(--accent-primary)]"></span>
-                <span className="tracking-widest uppercase text-[10px]">LIVE</span>
-              </div>
-              <span className="text-[var(--border-highlight)] hidden sm:inline">|</span>
-              <span className="font-mono text-[var(--text-secondary)] hidden md:inline">
-                {currentDateStr || "Today's Edition"}
-              </span>
-            </div>
-            <div className="flex items-center space-x-4 shrink-0">
-              <div className="hidden xl:flex items-center space-x-2 font-mono text-[10px] bg-[var(--bg-primary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
-                <span className="text-[var(--text-muted)]">WIRE:</span>
-                <span className="text-[var(--accent-primary)] font-bold">50+ Feeds Synced</span>
-                <span className="text-[var(--border-highlight)]">|</span>
-                <span className="text-[var(--accent-emerald)] font-bold">Continuous Aggregation</span>
-              </div>
-              <Link href="/network" className="flex items-center space-x-1.5 text-[var(--color-gold)] hover:text-[var(--color-gold-hover)] transition-colors">
-                <Gift className="w-3.5 h-3.5" />
-                <span className="font-bold hidden sm:inline">Partner Deals</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Navigation */}
+      <header className="sticky top-0 z-50 w-full bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-color)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-            {/* Logo — Artispreneur mark + publication wordmark */}
-            <Link href="/" className="flex items-center space-x-2.5 sm:space-x-3 group shrink-0 min-w-0">
+          <div className="flex items-center justify-between h-16 gap-8">
+            {/* Zone 1: Single-line Brand Wordmark */}
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 group shrink-0 whitespace-nowrap"
+            >
               <img
                 src="/artispreneur-logo.png"
                 alt="Artispreneur — Artist Daily News"
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 transition-transform group-hover:scale-105"
+                className="w-8 h-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
               />
-              <span className="font-black text-[15px] sm:text-lg tracking-tight leading-none text-[var(--text-primary)] whitespace-nowrap">
-                ARTIST DAILY <span className="text-[var(--accent-primary)]">NEWS</span>
+              <span className="font-serif font-black text-[17px] sm:text-lg tracking-tight leading-none text-[var(--text-primary)] whitespace-nowrap">
+                ARTIST DAILY{" "}
+                <span className="text-[var(--accent-primary)]">NEWS</span>
               </span>
             </Link>
 
-            {/* Section Navigation (Desktop) */}
-            <nav className="hidden lg:flex items-center space-x-1 border-l border-[var(--border-color)] pl-6 ml-6">
-              {SECTIONS.map((section) => (
-                <Link
-                  key={section.href}
-                  href={section.href}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors hover:bg-[var(--bg-secondary)]"
-                  style={{ color: section.color }}
-                >
-                  <section.icon className="w-4 h-4" />
-                  <span>{section.label}</span>
-                </Link>
-              ))}
+            {/* Zone 2: 5 Single-Line Editorial Navigation Links */}
+            <nav
+              aria-label="Primary sections"
+              className="hidden lg:flex items-center gap-8"
+            >
+              {PRIMARY_NAV.map((item) => {
+                const isActive =
+                  item.href !== "/#daily-broadcast" &&
+                  pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative text-[13px] font-medium tracking-tight whitespace-nowrap shrink-0 py-1 transition-colors ${
+                      isActive
+                        ? "text-[var(--text-primary)] font-semibold"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -bottom-[19px] h-[2px] bg-[var(--accent-primary)]"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
             </nav>
 
-            {/* Main Navigation (Desktop) */}
-            <nav className="hidden md:flex items-center space-x-1 ml-auto mr-4">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    item.highlight
-                      ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary-light)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
-                  }`}
-                >
-                  <item.icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              ))}
-            </nav>
-
-            {/* Right Actions */}
-            <div className="flex items-center space-x-2">
+            {/* Zone 3: Search + Primary CTA */}
+            <div className="flex items-center gap-3 shrink-0">
               <button
-                onClick={() => setCommandMenuOpen(true)}
-                className="hidden sm:flex items-center space-x-2 text-sm text-[var(--text-muted)] bg-[var(--bg-secondary)] hover:bg-[var(--border-color)] px-3 py-1.5 rounded-lg border border-[var(--border-color)] transition-colors"
+                type="button"
+                onClick={handleSearchClick}
+                aria-label="Search articles and resources"
+                className="inline-flex items-center gap-2 h-9 px-3 rounded-md text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Search className="w-4 h-4" />
-                <span className="text-xs hidden lg:inline">Search</span>
-                <kbd className="hidden lg:inline-flex h-5 items-center rounded border border-[var(--border-highlight)] bg-[var(--bg-primary)] px-1.5 font-mono text-[10px] text-[var(--text-muted)]">⌘K</kbd>
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Search</span>
+                <kbd className="hidden md:inline-flex items-center font-mono text-[10px] text-[var(--text-muted)] pl-1">
+                  ⌘K
+                </kbd>
               </button>
 
-              {user && (
-                <Link href="/dashboard" className="flex items-center space-x-2 bg-[var(--bg-secondary)] hover:bg-[var(--border-color)] text-[var(--text-primary)] px-3 py-1.5 rounded-lg border border-[var(--border-color)] transition-colors">
-                  <div className="w-6 h-6 rounded-full bg-[var(--accent-primary)] flex items-center justify-center text-white text-xs font-bold">
+              {user ? (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 h-9 px-4 rounded-md bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-semibold tracking-tight hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+                >
+                  <span className="w-5 h-5 rounded-full bg-[var(--accent-primary)] flex items-center justify-center text-white text-[10px] font-bold">
                     {user.name?.[0] || "U"}
-                  </div>
-                  <span className="text-sm font-medium hidden sm:inline">Dashboard</span>
+                  </span>
+                  <span className="hidden sm:inline">Dashboard</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/newsletters"
+                  className="hidden sm:inline-flex items-center justify-center h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs font-semibold tracking-tight transition-colors whitespace-nowrap shrink-0"
+                >
+                  Daily Brief
                 </Link>
               )}
 
               <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] rounded-lg transition-colors"
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Toggle navigation menu"
+                className="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] rounded-md transition-colors cursor-pointer"
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileMenuOpen ? (
+                  <X className="w-5 h-5" />
+                ) : (
+                  <Menu className="w-5 h-5" />
+                )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[var(--border-color)] bg-[var(--bg-card)] max-h-[80vh] overflow-y-auto">
-            <div className="px-4 py-4 space-y-4">
-              {/* Sections */}
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] px-3">Sections</span>
-                <nav className="flex flex-col space-y-1">
-                  {SECTIONS.map((section) => (
-                    <Link
-                      key={section.href}
-                      href={section.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-3 py-2 rounded-md hover:bg-[var(--bg-secondary)] flex items-center space-x-2"
-                      style={{ color: section.color }}
-                    >
-                      <section.icon className="w-4 h-4" />
-                      <span className="font-semibold">{section.label}</span>
-                    </Link>
-                  ))}
-                </nav>
-              </div>
+          <div className="lg:hidden border-t border-[var(--border-color)] bg-[var(--bg-card)]">
+            <div className="px-4 py-5 space-y-4">
+              <nav className="flex flex-col divide-y divide-[var(--border-subtle)]">
+                {PRIMARY_NAV.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-3 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  href="/resources"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                  Top 100 Resources
+                </Link>
+                <Link
+                  href="/podcasts"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                  Audio &amp; Podcasts
+                </Link>
+                <Link
+                  href="/tools"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                  Financial Lab
+                </Link>
+              </nav>
 
-              {/* Navigation */}
-              <div className="space-y-1 pt-2 border-t border-[var(--border-color)]">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] px-3">Navigation</span>
-                <nav className="flex flex-col space-y-1">
-                  {NAV_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`px-3 py-2 rounded-md flex items-center space-x-2 ${
-                        item.highlight
-                          ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]"
-                          : "hover:bg-[var(--bg-secondary)] text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <item.icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-
-              {/* Account */}
-              <div className="space-y-1 pt-2 border-t border-[var(--border-color)]">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] px-3">Account</span>
-                <nav className="flex flex-col space-y-1">
-                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded hover:bg-[var(--bg-secondary)] flex items-center space-x-2 text-[var(--text-secondary)]">
-                    <User className="w-4 h-4" />
-                    <span>Dashboard</span>
-                  </Link>
-                  <Link href="/network" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded hover:bg-[var(--bg-secondary)] flex items-center space-x-2 text-[var(--text-secondary)]">
-                    <Gift className="w-4 h-4" />
-                    <span>Partner Deals</span>
-                  </Link>
-                  <Link href="/podcasts" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded hover:bg-[var(--bg-secondary)] flex items-center space-x-2 text-[var(--text-secondary)]">
-                    <Tv className="w-4 h-4" />
-                    <span>Audio & Video</span>
-                  </Link>
-                </nav>
+              <div className="pt-2 flex items-center gap-3">
+                <Link
+                  href="/newsletters"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 text-center py-2.5 px-4 rounded-md bg-[var(--accent-primary)] text-white text-xs font-semibold"
+                >
+                  Get the Daily Brief
+                </Link>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-4 rounded-md border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-medium"
+                >
+                  Account
+                </Link>
               </div>
             </div>
           </div>
         )}
       </header>
-      <CommandMenu isOpen={commandMenuOpen} onClose={() => setCommandMenuOpen(false)} />
+      <CommandMenu
+        isOpen={commandMenuOpen}
+        onClose={() => setCommandMenuOpen(false)}
+      />
     </>
   );
 }

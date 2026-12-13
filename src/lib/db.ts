@@ -1,12 +1,24 @@
+import * as fs from "fs";
+import * as path from "path";
 import { Article, FeedSource, Subscriber, PressPassApplication } from "./types";
 import { MOCK_ARTICLES } from "./mock-articles";
 import { INITIAL_FEEDS } from "./feeds-config";
-import REAL_ARTICLES_JSON from "../data/articles.json";
 import QUARANTINE_JSON from "../data/quarantine.json";
 
-const BASE_ARTICLES: Article[] = Array.isArray(REAL_ARTICLES_JSON) && REAL_ARTICLES_JSON.length > 0 
-  ? (REAL_ARTICLES_JSON as Article[]) 
-  : MOCK_ARTICLES;
+function loadBaseArticles(): Article[] {
+  try {
+    const filePath = path.join(process.cwd(), "src", "data", "articles.json");
+    if (fs.existsSync(filePath)) {
+      const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return (parsed as Article[]).slice(0, 400);
+      }
+    }
+  } catch (err) {
+    console.warn("[DB] Failed to load local articles.json:", err);
+  }
+  return MOCK_ARTICLES;
+}
 
 // ── Quarantine (Phase 1 trust gate) ─────────────────────────────
 // Items in quarantine.json are suspected-unverifiable and are EXCLUDED
@@ -59,7 +71,7 @@ declare global {
 }
 
 if (!global.__adn_articles_db) {
-  global.__adn_articles_db = [...BASE_ARTICLES];
+  global.__adn_articles_db = loadBaseArticles();
 }
 
 if (!global.__adn_sources_db) {
@@ -81,13 +93,14 @@ export const db = {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-      if (supabaseUrl && supabaseKey) {
+      if (supabaseUrl && supabaseKey && !supabaseUrl.includes("placeholder.supabase.co")) {
         try {
           const res = await fetch(`${supabaseUrl}/rest/v1/articles?select=*&order=published_at.desc`, {
             headers: {
               apikey: supabaseKey,
               Authorization: `Bearer ${supabaseKey}`,
             },
+            signal: AbortSignal.timeout(1500),
             next: { revalidate: 60 },
           });
 

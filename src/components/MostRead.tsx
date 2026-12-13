@@ -11,37 +11,34 @@ export default async function MostRead() {
   if (!items || items.length === 0) return null;
 
   return (
-    <aside className="card-brand p-6" aria-label="Most read this week">
-      <div className="mb-4 flex items-center gap-2">
-        <span
-          aria-hidden
-          className="inline-block h-2 w-2 rounded-full bg-[var(--accent-primary)]"
-        />
-        <h2 className="font-serif-headline text-xl font-bold text-[var(--text-primary)]">
-          Most Read This Week
-        </h2>
-      </div>
+    <aside
+      className="pt-6 border-t border-[var(--text-primary)] space-y-4"
+      aria-label="Most read this week"
+    >
+      <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
+        Most Read This Week
+      </h3>
 
-      <ol className="space-y-4">
+      <ol className="divide-y divide-[var(--border-color)]">
         {items.map((item, i) => (
-          <li key={item.slug} className="flex items-start gap-3">
+          <li key={item.slug} className="py-3 first:pt-0 flex items-baseline gap-3">
             <span
-              aria-hidden
-              className="font-mono-data mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--text-inverse)] bg-[var(--bg-dark)]"
+              aria-hidden="true"
+              className="font-mono-data text-xs font-bold text-[var(--accent-primary)] shrink-0"
             >
-              {i + 1}
+              0{i + 1}
             </span>
             <div className="min-w-0">
               <Link
                 href={`/news/${item.slug}`}
-                className="text-pretty text-[15px] font-semibold leading-snug text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)]"
+                className="text-pretty font-serif text-[15px] font-semibold leading-snug text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)]"
               >
                 {item.title || item.slug.replace(/-/g, " ")}
               </Link>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
+              <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
                 {item.sourceName ? `${item.sourceName} · ` : ""}
                 {item.views.toLocaleString()}{" "}
-                {item.views === 1 ? "read" : "reads"} this week
+                {item.views === 1 ? "read" : "reads"}
               </p>
             </div>
           </li>
