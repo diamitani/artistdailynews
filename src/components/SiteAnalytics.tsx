@@ -8,7 +8,7 @@ import Script from "next/script";
  * First-party read stats are handled separately by AnalyticsTracker.
  */
 export function SiteAnalytics() {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-GQC4623NMR';
   if (!measurementId) return null;
 
   return (
