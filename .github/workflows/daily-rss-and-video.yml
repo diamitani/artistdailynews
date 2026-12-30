@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "ADN Daily Newsdesk Bot"
           git config user.email "newsdesk@artistdailynews.com"
-          git add src/data/articles.json src/data/adn_items.json src/data/daily-video.json public/videos/daily-brief-latest.mp4 public/videos/daily-brief-poster.jpg
+          git add src/data/articles.json src/data/adn_items.json src/data/daily-video.json public/videos/daily-brief-latest.mp4 public/videos/daily-brief-vertical.mp4 public/videos/daily-brief-poster.jpg
           if ! git diff --cached --quiet; then
             git commit -m "chore(daily): sync RSS feeds and publish $(date -u +%Y-%m-%d) broadcast brief"
             git push

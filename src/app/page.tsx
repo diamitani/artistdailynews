@@ -158,7 +158,7 @@ export default async function Homepage() {
             </h1>
 
             <p className="font-serif italic text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto">
-              Daily music-business journalism, a 60-second broadcast briefing, and direct source links for independent artists.
+              Daily music-business journalism, a daily broadcast briefing, and direct source links for independent artists.
             </p>
           </div>
         </div>

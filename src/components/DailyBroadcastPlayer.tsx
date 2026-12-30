@@ -149,7 +149,7 @@ export function DailyBroadcastPlayer({ manifest }: { manifest: DailyVideoManifes
                 <button
                   type="button"
                   onClick={handleTogglePlay}
-                  aria-label="Play today's 60-second Artist Daily News broadcast"
+                  aria-label="Play today's Artist Daily News broadcast"
                   className="group absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer"
                 >
                   <span className="w-20 h-20 rounded-full bg-[#C0272D] group-hover:bg-[#9E1D22] text-white flex items-center justify-center shadow-2xl transition-transform duration-200 group-hover:scale-105 pl-1">

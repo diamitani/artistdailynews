@@ -260,6 +260,9 @@ function cleanHtml(htmlStr: any): string {
       ? htmlStr["#text"] || htmlStr.__cdata || ""
       : String(htmlStr);
   return decodeHtmlEntities(str)
+    // Photo captions and credits are not article text.
+    .replace(/<figcaption[\s\S]*?<\/figcaption>/gi, " ")
+    .replace(/<(p|div|span)[^>]*class="[^"]*(wp-caption-text|caption|credit)[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]*>?/gm, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")

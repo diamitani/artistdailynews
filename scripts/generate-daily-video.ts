@@ -6,6 +6,7 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import { syncDailyRssFeeds, getChicagoDateKey } from "../src/lib/rss-sync";
 import { stripRssBoilerplate } from "../src/lib/rss-parser";
 import { Article } from "../src/lib/types";
+import { fitText, isCutHeadline, isFresh, isOffBrandForSocial, leadSentence } from "./script-text";
 import RAW_SEED_ITEMS from "../src/data/adn_items.json";
 
 interface BroadcastScene {
@@ -30,6 +31,7 @@ export interface DailyVideoManifest {
   title: string;
   dek: string;
   videoUrl: string;
+  verticalVideoUrl: string;
   archiveUrl: string;
   posterUrl: string;
   durationSeconds: number;
@@ -82,37 +84,7 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function wrapText(text: string, maxCharsPerLine: number, maxLines: number): string[] {
-  const words = (text || "").replace(/\s+/g, " ").trim().split(" ");
-  const lines: string[] = [];
-  let current = "";
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxCharsPerLine) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) {
-        break;
-      }
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  // Append ellipsis if truncated
-  const usedWords = lines.join(" ").split(" ").length;
-  if (usedWords < words.length && lines.length > 0) {
-    const last = lines[lines.length - 1];
-    lines[lines.length - 1] =
-      last.length > maxCharsPerLine - 2
-        ? `${last.slice(0, maxCharsPerLine - 3).trimEnd()}…`
-        : `${last.replace(/[,;:\-]+$/, "")}…`;
-  }
-  return lines;
-}
+const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four"];
 
 function formatMMSS(sec: number): string {
   const s = Math.max(0, Math.round(sec));
@@ -250,6 +222,10 @@ async function loadTopDailyStories(): Promise<Article[]> {
       score: scoreMusicBroadcastStory(art) + Math.max(0, 20 - Math.floor(idx / 3)),
     }))
     .filter((entry) => entry.score > 0 && entry.art.title && entry.art.title.length >= 18)
+    // Stale or undated items never make the broadcast, even if that means fewer stories.
+    .filter((entry) => isFresh(entry.art.publishedAt) && !isCutHeadline(entry.art.title))
+    // The video is also the brand's social post: same topics the social agent avoids.
+    .filter((entry) => !isOffBrandForSocial(entry.art.title))
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.art);
 
@@ -276,13 +252,8 @@ async function loadTopDailyStories(): Promise<Article[]> {
     `[ADN Video] Selected ${selected.length} high-signal music stories from ${synced.status.feedsSucceeded}/${synced.status.feedsAttempted} live RSS feeds:`
   );
   selected.forEach((s, i) => console.log(`   ${i + 1}. [${s.sourceName}] ${s.title}`));
+  if (!selected.length) throw new Error("No stories from the last 48 hours; keeping yesterday's video");
   return selected.slice(0, 4);
-}
-
-function trimWords(text: string, maxWords: number): string {
-  const words = (text || "").replace(/\s+/g, " ").trim().split(" ");
-  if (words.length <= maxWords) return words.join(" ");
-  return `${words.slice(0, maxWords).join(" ").replace(/[,;:\-]+$/, "")}.`;
 }
 
 /**
@@ -397,50 +368,31 @@ async function buildBroadcastScript(
     opportunities: "OPPORTUNITIES",
   };
 
-  const leadTransitions = [
-    "Leading today's brief,",
-    "Next on the wire,",
-    "On the release desk,",
-    "Finally today,",
-  ];
+  const leadTransitions = ["Leading today's brief,", "Next on the wire,", "On the release desk,"]
+    .slice(0, Math.max(1, stories.length - 1));
+  if (stories.length > 1) leadTransitions[stories.length - 1] = "Finally today,";
 
   const shortDate = displayDate.replace(/^[A-Za-z]+,\s*/, "").replace(/,\s*\d{4}$/, "");
 
   const storyScripts = stories.map((story, idx) => {
     const cleanTitle = story.title.replace(/\s+/g, " ").trim();
-    const spokenHeadline = trimWords(cleanTitle, 14).replace(/\.$/, "");
-    const rawSummary = stripRssBoilerplate(story.summary || "");
-    const firstSentence =
-      rawSummary
-        .split(/(?<=[.!?])\s+/)[0]
-        ?.replace(/\s+/g, " ")
-        .trim() || "";
-
-    const hasDistinctDetail =
-      firstSentence.length >= 24 &&
-      !firstSentence.toLowerCase().startsWith(cleanTitle.slice(0, 22).toLowerCase()) &&
-      !/independently chosen by editors/i.test(firstSentence);
-
-    const sublineText = hasDistinctDetail
-      ? firstSentence
-      : `Reported by ${story.sourceName} on today's ${kickerMap[story.category]?.toLowerCase() || "music business"} desk.`;
-
-    const spokenDetail = hasDistinctDetail ? trimWords(firstSentence, 11) : "";
-    const narration = spokenDetail
-      ? `${leadTransitions[idx]} ${story.sourceName} reports: ${spokenHeadline}. ${spokenDetail}`
-      : `${leadTransitions[idx]} ${story.sourceName} reports: ${spokenHeadline}.`;
+    const spoken = /[.!?]["'\u201d\u2019)]?$/.test(cleanTitle) ? cleanTitle : `${cleanTitle}.`;
+    const detail = leadSentence(
+      stripRssBoilerplate(story.content || ""),
+      stripRssBoilerplate(story.summary || "")
+    );
 
     return {
       kicker: kickerMap[story.category] || "MUSIC BUSINESS",
-      headline: cleanTitle.length > 82 ? `${cleanTitle.slice(0, 79).trimEnd()}…` : cleanTitle,
-      subline: sublineText.length > 114 ? `${sublineText.slice(0, 111).trimEnd()}…` : sublineText,
-      narration,
+      headline: cleanTitle,
+      subline: detail || `Reported by ${story.sourceName}.`,
+      narration: `${leadTransitions[idx]} ${story.sourceName} reports. ${spoken}${detail ? ` ${detail}` : ""}`,
     };
   });
 
   return {
     scriptEngine: "Editorial Broadcast Composer (RSS Direct — ready for AI_GATEWAY_API_KEY)",
-    introNarration: `Good morning. This is Artist Daily News for ${shortDate}. Four stories shaping independent music, powered by Artispreneur.`,
+    introNarration: `Good morning. This is Artist Daily News for ${shortDate}. ${NUMBER_WORDS[stories.length]} ${stories.length === 1 ? "story" : "stories"} shaping independent music, powered by Artispreneur.`,
     outroNarration:
       "Read every source-linked briefing at Artist Daily News dot com. Powered by Artispreneur. Art means business.",
     storyScripts,
@@ -449,7 +401,11 @@ async function buildBroadcastScript(
 
 function cleanSpokenText(raw: string): string {
   return (raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s*[\u2013\u2014]\s*/g, ", ")
     .replace(/&/g, " and ")
+    .replace(/\bDMN\b/g, "D M N")
     .replace(/[<>]/g, " ")
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
@@ -594,7 +550,7 @@ async function renderSceneFrame(
   let overlaySvg = "";
 
   if (scene.kind === "intro") {
-    const titleLines = wrapText(scene.headline, 34, 2);
+    const titleLines = fitText(scene.headline, 1100, [34], 2).lines;
     overlaySvg = `
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -618,7 +574,7 @@ async function renderSceneFrame(
         ${escapeXml(displayDate.toUpperCase())}
       </text>
       <text x="${W - 112}" y="92" text-anchor="end" fill="#F7F4EE" fill-opacity="0.72" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" letter-spacing="3">
-        60-SECOND DAILY BRIEFING · 16:9 HD
+        DAILY BRIEFING · 16:9 HD
       </text>
 
       <!-- Brand Masthead Centerpiece -->
@@ -652,7 +608,7 @@ async function renderSceneFrame(
 
       <!-- Bottom Status -->
       <text x="112" y="${H - 68}" fill="#F7F4EE" fill-opacity="0.80" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" letter-spacing="2">
-        ARTISTDAILYNEWS.COM · FOUR STORIES IN SIXTY SECONDS
+        ARTISTDAILYNEWS.COM · TODAY'S MUSIC BUSINESS STORIES
       </text>
       <text x="${W - 112}" y="${H - 68}" text-anchor="end" fill="#F5C100" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" font-weight="700" letter-spacing="2">
         ART MEANS BUSINESS
@@ -699,11 +655,14 @@ async function renderSceneFrame(
     </svg>`;
   } else {
     // Story Broadcast Card (Asymmetric Editorial Lower-Third + Masthead Watermark)
-    const headlineLines = wrapText(scene.headline, 38, 3);
-    const subLines = wrapText(scene.subline, 74, 2);
+    const head = fitText(scene.headline, 1520, [62, 54, 48, 42], 3);
+    const sub = fitText(scene.subline, 1500, [27, 25, 23], 3);
+    const headlineLines = head.lines;
+    const subLines = sub.lines;
+    const headStep = Math.round(head.size * 1.2);
     const storyNum = String(scene.storyIndex || 1).padStart(2, "0");
     const totalNum = String(scene.totalStories || 4).padStart(2, "0");
-    const headlineBaseY = headlineLines.length === 3 ? 635 : headlineLines.length === 2 ? 685 : 735;
+    const headlineBaseY = 900 - headlineLines.length * headStep - subLines.length * 38;
 
     overlaySvg = `
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
@@ -753,20 +712,20 @@ async function renderSceneFrame(
       ${headlineLines
         .map(
           (line, i) =>
-            `<text x="96" y="${headlineBaseY + i * 74}" fill="#FFFFFF" font-family="Liberation Serif, DejaVu Serif, Georgia, serif" font-size="62" font-weight="700" letter-spacing="-0.8">${escapeXml(
+            `<text x="96" y="${headlineBaseY + i * headStep}" fill="#FFFFFF" font-family="Liberation Serif, DejaVu Serif, Georgia, serif" font-size="${head.size}" font-weight="700" letter-spacing="-0.8">${escapeXml(
               line
             )}</text>`
         )
         .join("\n")}
 
       <!-- Hairline Separator -->
-      <line x1="96" y1="${headlineBaseY + headlineLines.length * 74 - 16}" x2="${W - 96}" y2="${headlineBaseY + headlineLines.length * 74 - 16}" stroke="#F7F4EE" stroke-opacity="0.22" stroke-width="1" />
+      <line x1="96" y1="${headlineBaseY + headlineLines.length * headStep - 16}" x2="${W - 96}" y2="${headlineBaseY + headlineLines.length * headStep - 16}" stroke="#F7F4EE" stroke-opacity="0.22" stroke-width="1" />
 
       <!-- Takeaway Subline -->
       ${subLines
         .map(
           (line, i) =>
-            `<text x="96" y="${headlineBaseY + headlineLines.length * 74 + 26 + i * 38}" fill="#E6E1D6" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="27" font-weight="400">${escapeXml(
+            `<text x="96" y="${headlineBaseY + headlineLines.length * headStep + 26 + i * 38}" fill="#E6E1D6" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="${sub.size}" font-weight="400">${escapeXml(
               line
             )}</text>`
         )
@@ -801,6 +760,78 @@ async function renderSceneFrame(
   await sharp(bgBuffer).composite(composites).png().toFile(outPngPath);
 }
 
+/** Native 9:16 frame for Reels and TikTok: text stays clear of the app overlays. */
+async function renderVerticalFrame(
+  scene: BroadcastScene,
+  sceneIdx: number,
+  totalScenes: number,
+  displayDate: string,
+  outPngPath: string
+) {
+  const W = 1080;
+  const H = 1920;
+  const LEFT = 72;
+  const TEXT_W = 860;
+  const serif = "Liberation Serif, DejaVu Serif, Georgia, serif";
+  const sans = "Liberation Sans, DejaVu Sans, sans-serif";
+  const mono = "JetBrains Mono, DejaVu Sans Mono, monospace";
+  const bg = await sharp(scene.imagePath)
+    .resize(W, H, { fit: "cover", position: "center" })
+    .modulate({ brightness: 0.66, saturation: 0.85 })
+    .toBuffer();
+
+  const block = (lines: string[], y: number, step: number, attrs: string) =>
+    lines.map((l, i) => `<text x="${LEFT}" y="${y + i * step}" ${attrs}>${escapeXml(l)}</text>`).join("\n");
+
+  let body = "";
+  if (scene.kind === "story") {
+    const head = fitText(scene.headline, TEXT_W, [66, 58, 52, 46], 6);
+    const sub = fitText(scene.subline, TEXT_W, [36, 33, 30], 7);
+    const headStep = Math.round(head.size * 1.18);
+    const subStep = Math.round(sub.size * 1.38);
+    const top = 1500 - head.lines.length * headStep - sub.lines.length * subStep - 130;
+    const subY = top + 90 + head.lines.length * headStep + 40;
+    body = `
+      <rect x="${LEFT}" y="${top - 70}" width="360" height="52" rx="5" fill="#C0272D" />
+      <text x="${LEFT + 22}" y="${top - 35}" fill="#FFFFFF" font-family="${mono}" font-size="24" font-weight="700" letter-spacing="2">${escapeXml(scene.kicker.slice(0, 22).toUpperCase())}</text>
+      <text x="${LEFT}" y="${top + 16}" fill="#F5C100" font-family="${mono}" font-size="26" font-weight="700">SOURCE · ${escapeXml(scene.sourceName.toUpperCase())}</text>
+      ${block(head.lines, top + 100, headStep, `fill="#FFFFFF" font-family="${serif}" font-size="${head.size}" font-weight="700"`)}
+      ${block(sub.lines, subY + 40, subStep, `fill="#EDE8DD" font-family="${sans}" font-size="${sub.size}"`)}
+      <text x="${W - LEFT}" y="262" text-anchor="end" fill="#FFFFFF" font-family="${mono}" font-size="34" font-weight="700">${String(scene.storyIndex || 1).padStart(2, "0")} / ${String(scene.totalStories || 4).padStart(2, "0")}</text>`;
+  } else if (scene.kind === "intro") {
+    const title = fitText(scene.headline, TEXT_W, [46], 4);
+    body = `
+      <text x="${LEFT}" y="760" fill="#FFFFFF" font-family="${serif}" font-size="120" font-weight="700">THE ARTIST</text>
+      <text x="${LEFT}" y="890" fill="#FFFFFF" font-family="${serif}" font-size="120" font-weight="700">DAILY NEWS</text>
+      <rect x="${LEFT}" y="940" width="140" height="7" fill="#C0272D" />
+      ${block(title.lines, 1030, 62, `fill="#EDE8DD" font-family="${sans}" font-size="46"`)}
+      <text x="${LEFT}" y="1350" fill="#F5C100" font-family="${mono}" font-size="28" font-weight="700">${escapeXml(displayDate.toUpperCase())}</text>`;
+  } else {
+    body = `
+      <text x="${W / 2}" y="850" text-anchor="middle" fill="#FFFFFF" font-family="${serif}" font-size="76" font-weight="700">ArtistDailyNews.com</text>
+      <rect x="${W / 2 - 70}" y="910" width="140" height="6" fill="#C0272D" />
+      <text x="${W / 2}" y="1000" text-anchor="middle" fill="#EDE8DD" font-family="${sans}" font-size="38">Full source-linked reports</text>
+      <text x="${W / 2}" y="1110" text-anchor="middle" fill="#F5C100" font-family="${mono}" font-size="28" font-weight="700">ART MEANS BUSINESS</text>`;
+  }
+
+  const progress = Math.round((W * (sceneIdx + 1)) / totalScenes);
+  const svg = `
+    <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0E0E0D" stop-opacity="0.82" />
+        <stop offset="30%" stop-color="#0E0E0D" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#0A0A09" stop-opacity="0.95" />
+      </linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#v)" />
+      <rect x="0" y="0" width="${W}" height="8" fill="#C0272D" />
+      <text x="${LEFT}" y="250" fill="#FFFFFF" font-family="${serif}" font-size="38" font-weight="700">ARTIST DAILY NEWS</text>
+      <text x="${LEFT}" y="292" fill="#F5C100" font-family="${mono}" font-size="20" font-weight="700" letter-spacing="2">POWERED BY ARTISPRENEUR</text>
+      ${body}
+      <rect x="0" y="${H - 8}" width="${progress}" height="8" fill="#C0272D" />
+    </svg>`;
+  await sharp(bg).composite([{ input: Buffer.from(svg), top: 0, left: 0 }]).png().toFile(outPngPath);
+}
+
 async function main() {
   ensureDir(VIDEOS_DIR);
   ensureDir(WORK_DIR);
@@ -829,7 +860,7 @@ async function main() {
       id: "intro",
       kind: "intro",
       kicker: "DAILY BRIEFING",
-      headline: "Four stories shaping independent music right now.",
+      headline: `${NUMBER_WORDS[stories.length]} ${stories.length === 1 ? "story" : "stories"} shaping independent music right now.`,
       subline: displayDate,
       sourceName: "Artist Daily News",
       narration: scripted.introNarration,
@@ -863,6 +894,7 @@ async function main() {
 
   let voiceEngine = "";
   const segmentPaths: string[] = [];
+  const verticalSegmentPaths: string[] = [];
   const chapters: DailyVideoManifest["chapters"] = [];
   let cursorSeconds = 0;
 
@@ -871,12 +903,15 @@ async function main() {
     const framePath = path.join(WORK_DIR, `frame_${i}.png`);
     const voicePath = path.join(WORK_DIR, `voice_${i}.mp3`);
     const segPath = path.join(WORK_DIR, `segment_${i}.mp4`);
+    const vFramePath = path.join(WORK_DIR, `vframe_${i}.png`);
+    const vSegPath = path.join(WORK_DIR, `vsegment_${i}.mp4`);
 
     console.log(`🎙️  [${i + 1}/${scenes.length}] Synthesizing voice & compositing frame: ${scene.id}`);
 
     const [ttsRes] = await Promise.all([
       synthesizeSpeech(scene.narration, voicePath),
       renderSceneFrame(scene, i, scenes.length, displayDate, framePath),
+      renderVerticalFrame(scene, i, scenes.length, displayDate, vFramePath),
     ]);
 
     voiceEngine = ttsRes.engine;
@@ -891,6 +926,10 @@ async function main() {
         ? `min(zoom+0.00026,1.05)`
         : `if(eq(on,1),1.05,max(zoom-0.00026,1.0))`;
 
+    for (const [frame, out, size] of [
+      [framePath, segPath, "1920x1080"],
+      [vFramePath, vSegPath, "1080x1920"],
+    ]) {
     execFileSync(
       "ffmpeg",
       [
@@ -898,11 +937,11 @@ async function main() {
         "-loop",
         "1",
         "-i",
-        framePath,
+        frame,
         "-i",
         voicePath,
         "-filter_complex",
-        `[0:v]scale=1920:1080,zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1920x1080:fps=24,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(
+        `[0:v]scale=${size.replace("x", ":")},zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=${size}:fps=24,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(
           0.3,
           segDuration - 0.3
         )}:d=0.3,format=yuv420p[v];[1:a]apad=pad_dur=${padSec},loudnorm=I=-16:TP=-1.5:LRA=11[a]`,
@@ -928,12 +967,14 @@ async function main() {
         "2",
         "-b:a",
         "192k",
-        segPath,
+        out,
       ],
       { stdio: "pipe" }
     );
+    }
 
     segmentPaths.push(segPath);
+    verticalSegmentPaths.push(vSegPath);
     chapters.push({
       id: scene.id,
       label:
@@ -960,15 +1001,22 @@ async function main() {
     : path.join(WORK_DIR, "frame_0.png");
   await sharp(posterSource).jpeg({ quality: 88 }).toFile(posterPath);
 
+  const latestVideoPath = path.join(VIDEOS_DIR, "daily-brief-latest.mp4");
+  const verticalVideoPath = path.join(VIDEOS_DIR, "daily-brief-vertical.mp4");
+  const archiveVideoPath = path.join(VIDEOS_DIR, `adn-brief-${dateKey}.mp4`);
+  for (const [tag, segments, outPath] of [
+    ["wide", segmentPaths, latestVideoPath],
+    ["tall", verticalSegmentPaths, verticalVideoPath],
+  ] as const) {
   // Concatenate all segments cleanly
-  const concatListPath = path.join(WORK_DIR, "concat.txt");
+  const concatListPath = path.join(WORK_DIR, `concat_${tag}.txt`);
   fs.writeFileSync(
     concatListPath,
-    segmentPaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join("\n"),
+    segments.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join("\n"),
     "utf8"
   );
 
-  const rawConcatPath = path.join(WORK_DIR, "concat_raw.mp4");
+  const rawConcatPath = path.join(WORK_DIR, `concat_raw_${tag}.mp4`);
   execFileSync(
     "ffmpeg",
     [
@@ -988,9 +1036,7 @@ async function main() {
 
   // Mix subtle, warm analog Rhodes chord underscore (-24dB) under voiceover for NPR/Monocle studio polish
   const totalDur = Number(cursorSeconds.toFixed(2));
-  const latestVideoPath = path.join(VIDEOS_DIR, "daily-brief-latest.mp4");
-  const archiveVideoPath = path.join(VIDEOS_DIR, `adn-brief-${dateKey}.mp4`);
-
+    
   execFileSync(
     "ffmpeg",
     [
@@ -1020,10 +1066,11 @@ async function main() {
       "192k",
       "-movflags",
       "+faststart",
-      latestVideoPath,
+      outPath,
     ],
     { stdio: "pipe" }
   );
+  }
 
   fs.copyFileSync(latestVideoPath, archiveVideoPath);
 
@@ -1033,11 +1080,12 @@ async function main() {
     dateKey,
     displayDate,
     title: `Artist Daily News — ${displayDate}`,
-    dek: `Today's 60-second briefing covering ${stories
+    dek: `Today's briefing covering ${stories
       .slice(0, 3)
       .map((s) => s.sourceName)
       .join(", ")}, and more.`,
     videoUrl: "/videos/daily-brief-latest.mp4",
+    verticalVideoUrl: "/videos/daily-brief-vertical.mp4",
     archiveUrl: `/videos/adn-brief-${dateKey}.mp4`,
     posterUrl: "/videos/daily-brief-poster.jpg",
     durationSeconds: Math.round(finalDur),
