@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 MIN_MATCH = float(os.environ.get("ADN_MIN_MATCH", "0.75"))
-NOT_STORY = re.compile(r"photo credit|image credit|photo by|photo:|courtesy of|click here|read more|subscribe|sign up", re.I)
+NOT_STORY = re.compile(r"photo credit|image credit|photo by|photo:|courtesy of|click here|read more|\bsubscribe\b|\bsign up\b", re.I)
 _model = None
 
 

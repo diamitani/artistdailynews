@@ -1,6 +1,6 @@
 // Text rules for the daily video: only complete sentences are spoken or shown.
 const ABBREVIATION = /(?:\b(?:Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec|Mr|Mrs|Ms|Dr|Jr|Sr|St|Mt|vs|No|Inc|Co|Ltd|Corp|Gov|Sen|Rep|Gen|Lt|Sgt|ft|feat|etc)|\b[A-Z]|\b(?:U\.S|U\.K|a\.m|p\.m|e\.g|i\.e))\.$/;
-const NOT_STORY = /photo credit|image credit|photo by|photo:|courtesy of|available to (watch|listen)|right here|click here|read more|subscribe|sign up|^source\b/i;
+const NOT_STORY = /photo credit|image credit|photo by|photo:|courtesy of|available to (watch|listen)|right here|click here|read more|\bsubscribe\b|\bsign up\b|^source\b/i;
 
 export function completeSentences(text: string): string[] {
   const out: string[] = [];

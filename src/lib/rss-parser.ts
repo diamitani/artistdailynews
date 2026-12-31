@@ -263,6 +263,8 @@ function cleanHtml(htmlStr: any): string {
     // Photo captions and credits are not article text.
     .replace(/<figcaption[\s\S]*?<\/figcaption>/gi, " ")
     .replace(/<(p|div|span)[^>]*class="[^"]*(wp-caption-text|caption|credit)[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    // Some feeds (Digital Music News) put a bare "Photo Credit: Name" line above the story.
+    .replace(/(?:photo|image) credit:[^<\n]*/gi, " ")
     .replace(/<[^>]*>?/gm, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
