@@ -17,6 +17,7 @@ interface BroadcastScene {
   subline: string;
   sourceName: string;
   sourceUrl?: string;
+  publishedAt?: string;
   slug?: string;
   narration: string;
   imagePath: string;
@@ -46,6 +47,7 @@ export interface DailyVideoManifest {
     label: string;
     headline: string;
     sourceName: string;
+    publishedAt?: string;
     sourceUrl?: string;
     slug?: string;
     startSeconds: number;
@@ -215,6 +217,17 @@ async function loadTopDailyStories(): Promise<Article[]> {
     pool = [...pool, ...fallback];
   }
 
+  // Yesterday's stories do not run again.
+  let ranBefore = new Set<string>();
+  try {
+    const last = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+    if (last.dateKey !== getChicagoDateKey()) {
+      ranBefore = new Set((last.chapters || []).map((c: { sourceUrl?: string }) => c.sourceUrl).filter(Boolean));
+    }
+  } catch {
+    // no previous episode
+  }
+
   // Score by music-business relevance while keeping fresh items high
   const ranked = pool
     .map((art, idx) => ({
@@ -226,6 +239,7 @@ async function loadTopDailyStories(): Promise<Article[]> {
     .filter((entry) => isFresh(entry.art.publishedAt) && !isCutHeadline(entry.art.title))
     // The video is also the brand's social post: same topics the social agent avoids.
     .filter((entry) => !isOffBrandForSocial(entry.art.title))
+    .filter((entry) => !ranBefore.has(entry.art.originalUrl || entry.art.sourceUrl))
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.art);
 
@@ -422,11 +436,12 @@ function cleanSpokenText(raw: string): string {
  */
 async function synthesizeSpeech(
   rawText: string,
-  outMp3Path: string
+  outMp3Path: string,
+  firstVoice = 0
 ): Promise<{ engine: string; duration: number }> {
   const text = cleanSpokenText(rawText);
   const openAiKey = process.env.OPENAI_API_KEY;
-  if (openAiKey) {
+  if (openAiKey && firstVoice === 0) {
     try {
       const res = await fetch("https://api.openai.com/v1/audio/speech", {
         method: "POST",
@@ -456,7 +471,7 @@ async function synthesizeSpeech(
   let lastError: unknown;
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const voice = voices[attempt % voices.length];
+    const voice = voices[(attempt + firstVoice) % voices.length];
     try {
       const tts = new MsEdgeTTS();
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
@@ -482,6 +497,28 @@ async function synthesizeSpeech(
   }
 
   throw lastError instanceof Error ? lastError : new Error("Failed to synthesize voiceover audio");
+}
+
+/**
+ * Voice one segment, listen to it, and redo only that segment if it does not say the
+ * script. Two retries, then the whole episode is held (nothing is published).
+ */
+async function synthesizeCheckedSpeech(id: string, text: string, outMp3Path: string) {
+  let problem = "";
+  for (let attempt = 0; attempt <= 2; attempt++) {
+    const res = await synthesizeSpeech(text, outMp3Path, attempt);
+    const scriptPath = outMp3Path.replace(/\.mp3$/, ".txt");
+    fs.writeFileSync(scriptPath, cleanSpokenText(text), "utf8");
+    try {
+      execFileSync("python3", [path.join(ROOT, "scripts", "video_checks.py"), "audio", outMp3Path, scriptPath], { stdio: "pipe" });
+      return res;
+    } catch (err) {
+      const e = err as { stdout?: Buffer; stderr?: Buffer };
+      problem = `${e.stdout || ""}${e.stderr || ""}`.trim();
+      console.warn(`[ADN Video] ${id} attempt ${attempt + 1} failed its audio check:\n${problem}`);
+    }
+  }
+  throw new Error(`HELD: ${id} failed its audio check 3 times.\n${problem}`);
 }
 
 /**
@@ -874,6 +911,7 @@ async function main() {
       subline: scripted.storyScripts[idx].subline,
       sourceName: story.sourceName,
       sourceUrl: story.originalUrl || story.sourceUrl,
+      publishedAt: story.publishedAt,
       slug: story.slug,
       narration: scripted.storyScripts[idx].narration,
       imagePath: storyBackdrops[idx],
@@ -909,7 +947,7 @@ async function main() {
     console.log(`🎙️  [${i + 1}/${scenes.length}] Synthesizing voice & compositing frame: ${scene.id}`);
 
     const [ttsRes] = await Promise.all([
-      synthesizeSpeech(scene.narration, voicePath),
+      synthesizeCheckedSpeech(scene.id, scene.narration, voicePath),
       renderSceneFrame(scene, i, scenes.length, displayDate, framePath),
       renderVerticalFrame(scene, i, scenes.length, displayDate, vFramePath),
     ]);
@@ -986,6 +1024,7 @@ async function main() {
       headline: scene.headline,
       sourceName: scene.sourceName,
       sourceUrl: scene.sourceUrl,
+      publishedAt: scene.publishedAt,
       slug: scene.slug,
       startSeconds: Number(cursorSeconds.toFixed(1)),
       endSeconds: Number((cursorSeconds + segDuration).toFixed(1)),

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   daily-publish:
@@ -22,11 +23,17 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-jetbrains-mono fonts-liberation
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          pip install -q faster-whisper
 
       - name: Pull fresh daily RSS feeds
         run: npm run ingest
@@ -36,7 +43,12 @@ jobs:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
           VERCEL_AI_GATEWAY_URL: https://ai-gateway.vercel.sh/v1
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: npm run build:video
+        run: npm run build:video 2>&1 | tee /tmp/build.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: Check the finished episode (date, script, audio, both files)
+        run: python3 scripts/video_checks.py episode 2>&1 | tee /tmp/check.log; exit ${PIPESTATUS[0]}
+        shell: bash
 
       - name: Commit & publish daily edition
         run: |
@@ -49,3 +61,25 @@ jobs:
           else
             echo "No changes to publish today."
           fi
+
+      - name: Confirm the published files are live on GitHub
+        run: |
+          for f in src/data/daily-video.json public/videos/daily-brief-latest.mp4 public/videos/daily-brief-vertical.mp4; do
+            for attempt in 1 2 3; do
+              got=$(curl -sfL "https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/$f" | sha256sum)
+              [ "$got" = "$(sha256sum < $f)" ] && break
+              [ $attempt = 3 ] && { echo "CHECK FAILED: $f is not live" | tee -a /tmp/check.log; exit 1; }
+              sleep 20
+            done
+          done
+          # The website deploys separately; say so plainly if it is behind.
+          curl -sf https://artistdailynews.com/videos/daily-brief-latest.mp4 | sha256sum | grep -q "$(sha256sum < public/videos/daily-brief-latest.mp4 | cut -c1-64)" \
+            || echo "::warning::artistdailynews.com is not serving today's video yet (site deploy is behind)"
+
+      - name: Hold and report
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "The daily video was held. Nothing new was published by this run."; echo; echo '```'; grep -h -A3 -E 'HELD|CHECK FAILED|Error' /tmp/build.log /tmp/check.log 2>/dev/null | head -60; echo '```'; echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > /tmp/held.md
+          gh issue create --title "HELD: daily video $(TZ=America/Chicago date +%F)" --body-file /tmp/held.md
