@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          pip install -q faster-whisper
+          pip install -q faster-whisper==1.2.1 av==17.1.0
 
       - name: Pull fresh daily RSS feeds
         run: npm run ingest
