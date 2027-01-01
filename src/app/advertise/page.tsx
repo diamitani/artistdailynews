@@ -17,11 +17,11 @@ export default function AdvertisePage() {
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center space-x-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-primary)] px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider">
             <Megaphone className="w-3.5 h-3.5" />
-            <span>2026 Official Media Kit & Rate Card</span>
+            <span>Media Kit & Rate Card</span>
           </div>
 
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text-primary)] leading-tight">
-            Reach Independent Music Creators & Label Executives
+            Reach Independent Music Creators
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
