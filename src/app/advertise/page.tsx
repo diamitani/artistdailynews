@@ -55,11 +55,11 @@ export default function AdvertisePage() {
               Select Your Media Placement Package
             </h2>
             <p className="text-xs text-[var(--text-muted)] font-mono">
-              Flat rates per placement. Email us to ask about one.
+              Flat rates for placements on the site. Email placements are not available yet.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {SPONSORSHIP_PACKAGES.map((pkg) => (
               <div
                 key={pkg.id}

@@ -1202,28 +1202,15 @@ export const INITIAL_FEEDS: FeedSource[] = [
 
 export const SPONSORSHIP_PACKAGES: SponsorshipPackage[] = [
   {
-    id: "newsletter-banner",
-    name: "Email Sponsor",
-    priceFormatted: "$149",
-    priceCents: 14900,
-    period: "one-time",
-    description: "Top placement in one email to the Artispreneur artist list (8,296 subscribers), sent through Kit.",
-    features: [
-      "Top banner (600x150) with your link",
-      "75 words of sponsor copy with a call to action",
-    ],
-  },
-  {
     id: "artist-spotlight",
     name: "Sponsored Artist / Brand Feature",
     priceFormatted: "$299",
     priceCents: 29900,
     period: "one-time",
     highlight: true,
-    description: "A sponsored feature article on ArtistDailyNews.com, plus a feature in one email to the Artispreneur artist list (8,296 subscribers), sent through Kit.",
+    description: "A sponsored feature article published on ArtistDailyNews.com.",
     features: [
       "Sponsored article on ADN with a link to you",
-      "Featured segment in one email to the Artispreneur list",
     ],
   },
   {
@@ -1232,10 +1219,9 @@ export const SPONSORSHIP_PACKAGES: SponsorshipPackage[] = [
     priceFormatted: "$799",
     priceCents: 79900,
     period: "monthly",
-    description: "A month of sponsor placements on ADN and in emails to the Artispreneur artist list (8,296 subscribers), sent through Kit.",
+    description: "A month of sponsor placements on ADN.",
     features: [
       "Your banner in the sponsor slot on ADN topic and article pages",
-      "4 Email Sponsor placements to the Artispreneur list",
       "2 sponsored feature articles",
     ],
   },
