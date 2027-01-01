@@ -195,6 +195,7 @@ export function ArticleDetailView({ article, relatedArticles, readStats }: Artic
         </div>
 
         {/* 2. Key Takeaways */}
+        {article.bullets.length > 0 && (
         <div className="space-y-2">
           <div className="text-xs font-mono font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center space-x-1.5">
             <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)]"></span>
@@ -209,8 +210,10 @@ export function ArticleDetailView({ article, relatedArticles, readStats }: Artic
             ))}
           </div>
         </div>
+        )}
 
         {/* 3. The Signal for DIY Artists */}
+        {article.takeaway && (
         <div className="bg-[var(--accent-emerald)]/10 border border-[var(--accent-emerald)]/30 rounded-2xl p-5 space-y-1.5">
           <div className="text-[var(--accent-emerald)] font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5">
             <Zap className="w-3.5 h-3.5" />
@@ -220,6 +223,7 @@ export function ArticleDetailView({ article, relatedArticles, readStats }: Artic
             {article.takeaway}
           </p>
         </div>
+        )}
 
         {/* 4. Extended analysis — only rendered from real article content, never filler */}
         {article.content && article.content.trim() && (

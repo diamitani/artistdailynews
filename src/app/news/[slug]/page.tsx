@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { findArticle } from "@/lib/find-article";
 import { notFound } from "next/navigation";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
@@ -19,7 +20,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await db.articles.getBySlug(slug);
+  const article = await findArticle(slug);
 
   if (!article) {
     return { title: "Dispatch Not Found | Artist Daily News" };
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = await db.articles.getBySlug(slug);
+  const article = await findArticle(slug);
 
   if (!article) {
     notFound();
