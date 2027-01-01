@@ -1,47 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { MOCK_ARTICLES } from "@/lib/mock-articles";
 import { SPONSORSHIP_PACKAGES } from "@/lib/feeds-config";
-import { Megaphone, Users, Eye, Mail, CheckCircle2, ArrowRight, Sparkles, ShieldCheck, Download, Palette, FileText, Check } from "lucide-react";
+import { Megaphone, CheckCircle2, Download, Palette, FileText, Check } from "lucide-react";
 
 export default function AdvertisePage() {
-  const [bookingPackage, setBookingPackage] = useState<string | null>(null);
-  const [sponsorName, setSponsorName] = useState("");
-  const [sponsorEmail, setSponsorEmail] = useState("");
-  const [ctaUrl, setCtaUrl] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState("");
-
-  const handleCheckout = async (pkgId: string) => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          packageId: pkgId,
-          sponsorName: sponsorName || "ADN Advertiser",
-          sponsorEmail: sponsorEmail || "sponsor@brand.com",
-          ctaUrl: ctaUrl || "https://artistdailynews.com",
-        }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        setSuccessMsg("Sponsorship reserved! Our ad team will reach out within 2 hours to confirm banner assets.");
-      }
-    } catch {
-      setSuccessMsg("Sponsorship reserved in test mode! We'll confirm your placement shortly.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] justify-between">
       <BreakingTicker articles={MOCK_ARTICLES} />
@@ -64,39 +29,6 @@ export default function AdvertisePage() {
           </p>
         </div>
 
-        {/* Audience Metrics Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="card-brand p-5 text-center space-y-1">
-            <Users className="w-5 h-5 mx-auto text-[var(--accent-primary)]" />
-            <div className="text-2xl font-black text-[var(--text-primary)] font-mono">35,400+</div>
-            <div className="text-xs text-[var(--text-muted)] font-mono">Active Monthly Readers</div>
-          </div>
-
-          <div className="card-brand p-5 text-center space-y-1">
-            <Eye className="w-5 h-5 mx-auto text-[var(--accent-emerald)]" />
-            <div className="text-2xl font-black text-[var(--text-primary)] font-mono">180,000+</div>
-            <div className="text-xs text-[var(--text-muted)] font-mono">Monthly Page Views</div>
-          </div>
-
-          <div className="card-brand p-5 text-center space-y-1">
-            <Mail className="w-5 h-5 mx-auto text-[var(--accent-blue)]" />
-            <div className="text-2xl font-black text-[var(--text-primary)] font-mono">46.8%</div>
-            <div className="text-xs text-[var(--text-muted)] font-mono">Newsletter Open Rate</div>
-          </div>
-
-          <div className="card-brand p-5 text-center space-y-1">
-            <ShieldCheck className="w-5 h-5 mx-auto text-[var(--accent-amber)]" />
-            <div className="text-2xl font-black text-[var(--text-primary)] font-mono">82%</div>
-            <div className="text-xs text-[var(--text-muted)] font-mono">Independent Rights Owners</div>
-          </div>
-        </div>
-
-        {successMsg && (
-          <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center text-xs text-emerald-800 max-w-xl mx-auto font-medium">
-            ✓ {successMsg}
-          </div>
-        )}
-
         {/* Sponsorship Packages Grid */}
         <div id="sponsor-packages" className="space-y-6">
           <div className="text-center space-y-2">
@@ -104,7 +36,7 @@ export default function AdvertisePage() {
               Select Your Media Placement Package
             </h2>
             <p className="text-xs text-[var(--text-muted)] font-mono">
-              Transparent, flat-rate institutional pricing. Instant Stripe checkout reservation.
+              Flat rates per placement. Email us to ask about one.
             </p>
           </div>
 
@@ -116,12 +48,6 @@ export default function AdvertisePage() {
                   pkg.highlight ? "!border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/20 shadow-md" : ""
                 }`}
               >
-                {pkg.highlight && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--accent-primary)] text-white font-black text-[9px] uppercase px-3 py-1 rounded-full shadow">
-                    MOST POPULAR CAMPAIGN
-                  </div>
-                )}
-
                 <div className="space-y-4">
                   <div>
                     <h3 className="font-serif font-bold text-xl text-[var(--text-primary)]">{pkg.name}</h3>
@@ -144,45 +70,12 @@ export default function AdvertisePage() {
                 </div>
 
                 <div className="space-y-3 pt-4 border-t border-[var(--border-color)]">
-                  {bookingPackage === pkg.id ? (
-                    <div className="space-y-2.5">
-                      <input
-                        type="text"
-                        placeholder="Company / Brand Name"
-                        value={sponsorName}
-                        onChange={(e) => setSponsorName(e.target.value)}
-                        className="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg p-2 text-xs text-[var(--text-primary)]"
-                      />
-                      <input
-                        type="email"
-                        placeholder="Billing Email"
-                        value={sponsorEmail}
-                        onChange={(e) => setSponsorEmail(e.target.value)}
-                        className="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg p-2 text-xs text-[var(--text-primary)]"
-                      />
-                      <input
-                        type="url"
-                        placeholder="Target Destination URL (https://...)"
-                        value={ctaUrl}
-                        onChange={(e) => setCtaUrl(e.target.value)}
-                        className="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg p-2 text-xs text-[var(--text-primary)]"
-                      />
-                      <button
-                        onClick={() => handleCheckout(pkg.id)}
-                        disabled={loading}
-                        className="btn-brand w-full py-2.5"
-                      >
-                        {loading ? "Redirecting to Stripe..." : "Reserve & Pay via Stripe"}
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setBookingPackage(pkg.id)}
-                      className={pkg.highlight ? "btn-brand w-full py-2.5" : "btn-brand-outline w-full py-2.5"}
-                    >
-                      <span>Book Placement &rarr;</span>
-                    </button>
-                  )}
+                  <a
+                    href={`mailto:pat@artispreneur.com?subject=${encodeURIComponent(`Advertising enquiry: ${pkg.name}`)}`}
+                    className={`block text-center ${pkg.highlight ? "btn-brand w-full py-2.5" : "btn-brand-outline w-full py-2.5"}`}
+                  >
+                    Email us about this &rarr;
+                  </a>
                 </div>
               </div>
             ))}

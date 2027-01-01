@@ -1211,7 +1211,6 @@ export const SPONSORSHIP_PACKAGES: SponsorshipPackage[] = [
     features: [
       "Top Hero Banner (600x150) with tracking link",
       "75-word sponsor shoutout & CTA copy",
-      "42%+ average industry open rate",
       "Full performance click-through report",
     ],
   },
@@ -1227,7 +1226,6 @@ export const SPONSORSHIP_PACKAGES: SponsorshipPackage[] = [
       "Permanent feature article on ADN with high-authority dofollow link",
       "Pinned to Homepage Trending Showcase for 7 days",
       "Featured segment in Daily Email Dispatch",
-      "Social amplification to 45,000+ music industry network",
       "Press release pickup index on Google News",
     ],
   },
@@ -1243,7 +1241,6 @@ export const SPONSORSHIP_PACKAGES: SponsorshipPackage[] = [
       "4 Weekly Newsletter Primary Sponsor slots included",
       "2 Dedicated Featured Spotlight articles per month",
       "Direct conversion pixel & custom UTM attribution tracking",
-      "Guaranteed 150,000+ monthly impressions",
     ],
   },
 ];

@@ -32,7 +32,7 @@ export function AdContainer({ slotType, adClient, adSlot, className = "" }: AdCo
             </div>
             <div>
               <span className="text-[9px] font-mono uppercase tracking-widest text-[var(--text-muted)] block">
-                SPONSOR SPOTLIGHT // REACH 50K+ DIY ARTISTS
+                SPONSOR SPOTLIGHT
               </span>
               <p className="text-sm font-serif font-bold text-[var(--text-primary)]">
                 Promote Your Music Tech Tool, Mastering Engine, or Label Release Here
@@ -43,7 +43,7 @@ export function AdContainer({ slotType, adClient, adSlot, className = "" }: AdCo
             href="/advertise"
             className="btn-brand text-xs px-4 py-2 shrink-0"
           >
-            Book Placement ($149) &rarr;
+            Advertise with us &rarr;
           </Link>
         </div>
       </div>
@@ -80,21 +80,16 @@ export function AdContainer({ slotType, adClient, adSlot, className = "" }: AdCo
       <div className={`card-brand p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 ${className}`}>
         <div className="space-y-1.5 text-center sm:text-left">
           <span className="text-[10px] font-mono text-[var(--accent-primary)] font-bold uppercase tracking-wider bg-[var(--bg-secondary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
-            ★ PARTNER SPOTLIGHT
+            SPONSOR SPOTLIGHT
           </span>
-          <h3 className="font-serif text-base font-bold text-[var(--text-primary)]">Streamline Your Release With DistroKid / LANDR</h3>
+          <h3 className="font-serif text-base font-bold text-[var(--text-primary)]">Reach independent artists here</h3>
           <p className="text-xs text-[var(--text-secondary)]">
-            Unlimited uploads to Spotify, Apple Music & TikTok with 100% royalty retention. Exclusive ADN partner perks.
+            Put your music tool or service in front of Artist Daily News readers.
           </p>
         </div>
-        <a
-          href="https://distrokid.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-brand text-xs px-4 py-2 shrink-0"
-        >
-          Claim Partner Perk &rarr;
-        </a>
+        <Link href="/advertise" className="btn-brand text-xs px-4 py-2 shrink-0">
+          Advertise with us &rarr;
+        </Link>
       </div>
     );
   }

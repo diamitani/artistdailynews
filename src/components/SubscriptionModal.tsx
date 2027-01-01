@@ -12,7 +12,7 @@ interface SubscriptionModalProps {
 export function SubscriptionModal({ isOpen, onClose }: SubscriptionModalProps) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("annual");
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
+  
   const [success, setSuccess] = useState(false);
 
   if (!isOpen) return null;
@@ -20,29 +20,7 @@ export function SubscriptionModal({ isOpen, onClose }: SubscriptionModalProps) {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          packageId: "pro-insider",
-          sponsorEmail: email,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        setSuccess(true);
-      }
-    } catch {
-      setSuccess(true);
-    } finally {
-      setLoading(false);
-    }
+    setSuccess(true);
   };
 
   return (
@@ -106,8 +84,8 @@ export function SubscriptionModal({ isOpen, onClose }: SubscriptionModalProps) {
 
         {success ? (
           <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center text-xs text-emerald-800 space-y-1">
-            <div className="font-bold">Upgrade request received!</div>
-            <p>Check your email for your receipt and activation link.</p>
+            <div className="font-bold">Paid membership isn't open yet.</div>
+            <p>Nothing was charged.</p>
           </div>
         ) : (
           <form onSubmit={handleCheckout} className="space-y-3">
@@ -121,10 +99,9 @@ export function SubscriptionModal({ isOpen, onClose }: SubscriptionModalProps) {
             />
             <button
               type="submit"
-              disabled={loading}
               className="btn-brand w-full py-3 flex items-center justify-center space-x-2"
             >
-              <span>{loading ? "Redirecting to Stripe..." : "Continue to Secure Stripe Checkout"}</span>
+              <span>Continue</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -132,7 +109,7 @@ export function SubscriptionModal({ isOpen, onClose }: SubscriptionModalProps) {
 
         <div className="flex items-center justify-center space-x-2 text-[10px] text-[var(--text-muted)] font-mono">
           <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-emerald)]" />
-          <span>256-Bit Encrypted Stripe Payment &bull; 1-Click Cancel</span>
+          <span>No payment is taken</span>
         </div>
       </div>
     </div>

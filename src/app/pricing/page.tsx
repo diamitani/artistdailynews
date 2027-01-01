@@ -23,33 +23,7 @@ export default function PricingPage() {
         return;
       }
 
-      // Live Stripe Checkout Routing
-      const amount = tier === "pro_insider" 
-        ? (billingCycle === "annual" ? 18000 : 1900) 
-        : (billingCycle === "annual" ? 79000 : 9900);
-
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          planId: tier,
-          planName: tier === "pro_insider" ? `Pro Insider (${billingCycle})` : `Enterprise Roster (${billingCycle})`,
-          amount,
-          interval: billingCycle === "annual" ? "year" : "month",
-          userEmail: user?.email || "subscriber@artispreneur.com",
-        }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        if (upgradeTier) upgradeTier(tier);
-        setSuccessMsg(`Upgraded successfully to ${tier === "pro_insider" ? "Pro Artist Insider" : "Enterprise"}!`);
-      }
-    } catch {
-      if (upgradeTier) upgradeTier(tier);
-      setSuccessMsg("Upgraded successfully in test mode!");
+      setSuccessMsg("Paid memberships aren't open yet. Nothing was charged.");
     } finally {
       setLoadingTier(null);
     }
