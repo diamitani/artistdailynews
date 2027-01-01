@@ -11,12 +11,8 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const articles = await db.articles.getAll();
-  return articles.slice(0, 50).map((art) => ({
-    slug: art.slug,
-  }));
-}
+// Wire stories change through the day and are looked up live, like the front page.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
