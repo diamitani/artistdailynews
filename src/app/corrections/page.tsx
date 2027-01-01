@@ -33,10 +33,10 @@ export default function CorrectionsPage() {
         <p>
           If you spot an error in one of our stories, email{" "}
           <a
-            href="mailto:newsdesk@artistdailynews.com"
+            href="mailto:pat@artispreneur.com"
             className="text-[var(--accent-primary)] hover:underline font-semibold"
           >
-            newsdesk@artistdailynews.com
+            pat@artispreneur.com
           </a>{" "}
           with a link to the story and a description of what is wrong. We
           review every report.

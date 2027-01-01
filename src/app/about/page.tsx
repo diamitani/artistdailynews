@@ -57,10 +57,10 @@ export default function AboutPage() {
         <p>
           Questions, tips, or feedback for the newsroom:{" "}
           <a
-            href="mailto:newsdesk@artistdailynews.com"
+            href="mailto:pat@artispreneur.com"
             className="text-[var(--accent-primary)] hover:underline font-semibold"
           >
-            newsdesk@artistdailynews.com
+            pat@artispreneur.com
           </a>
           .
         </p>

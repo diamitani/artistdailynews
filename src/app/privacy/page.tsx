@@ -48,10 +48,10 @@ export default function PrivacyPage() {
         <p>
           To request a copy of your data or ask us to delete it, email{" "}
           <a
-            href="mailto:newsdesk@artistdailynews.com"
+            href="mailto:pat@artispreneur.com"
             className="text-[var(--accent-primary)] hover:underline font-semibold"
           >
-            newsdesk@artistdailynews.com
+            pat@artispreneur.com
           </a>{" "}
           and we will handle it.
         </p>
