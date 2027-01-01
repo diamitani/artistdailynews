@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { NewsletterInlineForm } from "@/components/NewsletterInlineForm";
 import { ArrowUpRight } from "lucide-react";
 
 const SECTIONS = [
@@ -31,23 +30,6 @@ const PUBLICATION_LINKS = [
 export function Footer() {
   return (
     <footer className="bg-[var(--bg-primary)] border-t border-[var(--text-primary)] text-[var(--text-secondary)]">
-      {/* Editorial Dispatch Row */}
-      <div className="border-b border-[var(--border-color)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="max-w-lg">
-              <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)] tracking-tight">
-                The morning dispatch for independent artists
-              </h3>
-              <p className="text-sm text-[var(--text-secondary)] mt-1">
-                Daily music-business reporting, licensing shifts, and verified source links delivered before studio hours.
-              </p>
-            </div>
-            <NewsletterInlineForm variant="light" />
-          </div>
-        </div>
-      </div>
-
       {/* Main Colophon Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">

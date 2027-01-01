@@ -1,9 +1,15 @@
 "use client";
 
+import { NEWSLETTER_LIVE } from "@/lib/newsletter";
+
 import { useState } from "react";
 import { Mail, CheckCircle2, Sparkles, ArrowRight, ShieldCheck, Lock } from "lucide-react";
 
 export function NewsletterSignup() {
+  return NEWSLETTER_LIVE ? <SignupForm /> : null;
+}
+
+function SignupForm() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("Independent Artist");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");

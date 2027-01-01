@@ -38,7 +38,6 @@ export function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
     { title: "27+ Channel Media & Learning Library", icon: Sparkles, href: "/library", category: "Library" },
     { title: "Chronological News Wire", icon: Newspaper, href: "/news", category: "Wire" },
     { title: "Music Business Podcasts", icon: Radio, href: "/podcasts", category: "Audio Hub" },
-    { title: "Daily Newsletter Archives", icon: Newspaper, href: "/newsletters", category: "Dispatches" },
     { title: "Advertise / Media Kit & Rate Card", icon: Sparkles, href: "/advertise", category: "Sponsorship" },
     { title: "Creator Dashboard & Saved Briefings", icon: Compass, href: "/dashboard", category: "Account" },
     { title: "Subscription & Billing Portal", icon: Compass, href: "/billing", category: "Account" },

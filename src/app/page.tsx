@@ -14,7 +14,6 @@ import {
 import { NewsByPlatformSection } from "@/components/NewsByPlatformSection";
 import { VideoGallerySection } from "@/components/VideoGallerySection";
 import { PodcastPlayer } from "@/components/PodcastPlayer";
-import { NewsletterInlineForm } from "@/components/NewsletterInlineForm";
 import MostRead from "@/components/MostRead";
 import { formatTimeAgo, pickFeaturedStory } from "@/lib/utils";
 import DAILY_VIDEO_MANIFEST from "@/data/daily-video.json";
@@ -283,7 +282,7 @@ export default async function Homepage() {
             <PodcastPlayer episodes={MOCK_PODCASTS} />
           </section>
 
-          {/* ── BAND 6: MORNING DISPATCH & ARTISPRENEUR ECOSYSTEM STRIP ── */}
+          {/* ── BAND 6: ARTISPRENEUR ECOSYSTEM STRIP ── */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
             <div className="border-t-2 border-[var(--text-primary)] pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-6 space-y-5">
@@ -291,11 +290,8 @@ export default async function Homepage() {
                   Start every studio day ahead of the business.
                 </h2>
                 <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-lg">
-                  Get the weekday morning brief alongside verified distributor partner pricing, royalty calculators, and our curated 100-platform directory.
+                  Verified distributor partner pricing, royalty calculators, and our curated 100-platform directory.
                 </p>
-                <div className="pt-1">
-                  <NewsletterInlineForm variant="light" />
-                </div>
               </div>
 
               <div className="lg:col-span-6 divide-y divide-[var(--border-color)] border-y border-[var(--border-color)]">

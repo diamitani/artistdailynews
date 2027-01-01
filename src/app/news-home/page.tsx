@@ -2,7 +2,6 @@ import React from 'react';
 import { getArticles } from '@/lib/adn-db';
 import Link from 'next/link';
 import { ArrowRight, Radio, Newspaper, TrendingUp } from 'lucide-react';
-import { NewsletterInlineForm } from '@/components/NewsletterInlineForm';
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60;
@@ -195,19 +194,6 @@ export default async function NewsHomePage() {
         </div>
       </section>
 
-      {/* Newsletter CTA */}
-      <section className="bg-[var(--bg-dark)] text-white py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6">Get the Daily Briefing</h2>
-          <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
-            Music business intelligence delivered to your inbox every morning at 6am EST — written for independent creators.
-          </p>
-          <div className="max-w-xl mx-auto">
-            <NewsletterInlineForm variant="dark" />
-          </div>
-          <p className="text-xs text-white/50 mt-4">No spam. Unsubscribe anytime. Powered by Artispreneur.</p>
-        </div>
-      </section>
 
     </div>
   );

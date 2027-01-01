@@ -70,14 +70,6 @@ export default function PressPassPage() {
               Generate and share your badge in seconds. No applications, no waiting periods, no fine print.
             </p>
           </div>
-
-          <div className="card-brand p-6 space-y-3">
-            <Video className="w-6 h-6 text-[var(--accent-blue)]" />
-            <h3 className="font-serif font-bold text-[var(--text-primary)] text-lg">Join the Daily Brief</h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Pair your badge with the weekday morning briefing on streaming, sync, releases, and release strategy.
-            </p>
-          </div>
         </div>
 
         {/* Live Badge Generator Preview */}

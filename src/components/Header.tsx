@@ -111,14 +111,7 @@ export function Header({ onSearchOpen }: HeaderProps) {
                   </span>
                   <span className="hidden sm:inline">Dashboard</span>
                 </Link>
-              ) : (
-                <Link
-                  href="/newsletters"
-                  className="hidden sm:inline-flex items-center justify-center h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs font-semibold tracking-tight transition-colors whitespace-nowrap shrink-0"
-                >
-                  Daily Brief
-                </Link>
-              )}
+              ) : null}
 
               <button
                 type="button"
@@ -175,13 +168,6 @@ export function Header({ onSearchOpen }: HeaderProps) {
               </nav>
 
               <div className="pt-2 flex items-center gap-3">
-                <Link
-                  href="/newsletters"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center py-2.5 px-4 rounded-md bg-[var(--accent-primary)] text-white text-xs font-semibold"
-                >
-                  Get the Daily Brief
-                </Link>
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}

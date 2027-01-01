@@ -1,12 +1,18 @@
 "use client";
 
+import { NEWSLETTER_LIVE } from "@/lib/newsletter";
+
 import { useState } from "react";
 
 /**
  * Compact newsletter signup form with inline success/error feedback.
  * Used in the site footer and on /news-home.
  */
-export function NewsletterInlineForm({ variant = "light" }: { variant?: "light" | "dark" }) {
+export function NewsletterInlineForm(props: { variant?: "light" | "dark" }) {
+  return NEWSLETTER_LIVE ? <InlineForm {...props} /> : null;
+}
+
+function InlineForm({ variant = "light" }: { variant?: "light" | "dark" }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
