@@ -29,6 +29,25 @@ export default function AdvertisePage() {
           </p>
         </div>
 
+        {/* Figures from the Artispreneur Kit account, pulled Dec 31, 2026. This is
+            the Artispreneur artist list, not Artist Daily News readers. */}
+        <div className="card-brand p-6 sm:p-8 max-w-3xl mx-auto text-center space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <div className="text-3xl font-black font-mono">8,296</div>
+              <div className="text-sm text-[var(--text-secondary)]">email subscribers</div>
+            </div>
+            <div>
+              <div className="text-3xl font-black font-mono">7%</div>
+              <div className="text-sm text-[var(--text-secondary)]">average open rate, last 90 days</div>
+            </div>
+          </div>
+          <p className="text-xs text-[var(--text-muted)]">
+            Artispreneur&apos;s artist email list, built from artists imported into Artispreneur.
+            These are not Artist Daily News subscribers. As of December 31, 2026.
+          </p>
+        </div>
+
         {/* Sponsorship Packages Grid */}
         <div id="sponsor-packages" className="space-y-6">
           <div className="text-center space-y-2">
