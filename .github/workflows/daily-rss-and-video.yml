@@ -17,28 +17,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # GitHub often starts scheduled runs hours late. If someone already published
+      # today's edition by hand, a late scheduled run must not replace it.
+      - name: Skip if today's edition is already published
+        id: today
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(jq -r .dateKey src/data/daily-video.json)" = "$(TZ=America/Chicago date +%F)" ]; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Today's edition is already published. Nothing to do."
+          fi
+
       - name: Setup Node.js
+        if: steps.today.outputs.done != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
 
       - uses: actions/setup-python@v5
+        if: steps.today.outputs.done != 'true'
         with:
           python-version: "3.12"
 
       - name: Install FFmpeg
+        if: steps.today.outputs.done != 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-jetbrains-mono fonts-liberation
 
       - name: Install dependencies
+        if: steps.today.outputs.done != 'true'
         run: |
           npm ci
           pip install -q faster-whisper==1.2.1 av==17.1.0
 
       - name: Pull fresh daily RSS feeds
+        if: steps.today.outputs.done != 'true'
         run: npm run ingest
 
       - name: Build daily 60-second landscape broadcast video
+        if: steps.today.outputs.done != 'true'
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
           VERCEL_AI_GATEWAY_URL: https://ai-gateway.vercel.sh/v1
@@ -47,10 +63,12 @@ jobs:
         shell: bash
 
       - name: Check the finished episode (date, script, audio, both files)
+        if: steps.today.outputs.done != 'true'
         run: python3 scripts/video_checks.py episode 2>&1 | tee /tmp/check.log; exit ${PIPESTATUS[0]}
         shell: bash
 
       - name: Commit & publish daily edition
+        if: steps.today.outputs.done != 'true'
         run: |
           git config user.name "ADN Daily Newsdesk Bot"
           git config user.email "newsdesk@artistdailynews.com"
@@ -63,6 +81,7 @@ jobs:
           fi
 
       - name: Confirm the published files are live on GitHub
+        if: steps.today.outputs.done != 'true'
         run: |
           for f in src/data/daily-video.json public/videos/daily-brief-latest.mp4 public/videos/daily-brief-vertical.mp4; do
             for attempt in 1 2 3; do
@@ -77,7 +96,7 @@ jobs:
             || echo "::warning::artistdailynews.com is not serving today's video yet (site deploy is behind)"
 
       - name: Hold and report
-        if: failure()
+        if: failure() && steps.today.outputs.done != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
