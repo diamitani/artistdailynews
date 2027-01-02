@@ -144,6 +144,9 @@ const NOISE_PATTERNS = [
   /\bamazon deal\b|\bshop now\b|\bgift guide\b/i,
   /\bmovie review\b|\btv recap\b/i,
   /\bmurdered\b|\bracist remarks\b/i,
+  // Evergreen publisher pages (calendars, house announcements) are not news.
+  /\bevents? calendar\b/i,
+  /\bas part of our continuing efforts\b/i,
 ];
 
 const MUSIC_SIGNAL_PATTERN =
